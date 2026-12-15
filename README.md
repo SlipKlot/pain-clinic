@@ -2,7 +2,7 @@
 
 [Играть](https://slipklot.github.io/pain-clinic/) · [Тренажёр С-дуги](https://slipklot.github.io/pain-clinic/arm.html)
 
-Браузерная игра на русском языке. Версия 0.4. Статические файлы, локальные модели и шрифты. Для 3D нужен WebGL.
+Браузерная игра на русском языке. Версия 0.5. Статические файлы, локальные модели и шрифты. Для 3D нужен WebGL.
 
 ## Как встроить на pocus.moscow
 
@@ -31,3 +31,9 @@ Based on BodyParts3D © The Database Center for Life Science, https://creativeco
 Converted files from https://github.com/ArianArsenal/anatomy-explorer/tree/main/public/models
 Adapted geometry in body.js and bones.js (selection, cropping, coordinate changes, quantization, recoloring, adjustments of arms) under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 Three.js r160 · MIT, see THREE-LICENSE.txt. Oswald · see OFL.txt.
+
+## Глава 02 · Чужая подпись
+
+[Играть в главу](https://slipklot.github.io/pain-clinic/cases.html) · [Игровой цикл и сценарии для ведущего](DESIGN.md)
+
+Две смены, восемь историй с видеовизитками, командная реанимация, журнал решений и повторные обращения. У этой главы отдельное сохранение. Кнопка «Тренировка СЛР» запускает самостоятельное упражнение.

@@ -1,0 +1,37 @@
+.live{background:#101b20}
+.viewport{position:absolute;inset:0 0 8%;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;background:#162123}
+.board{position:relative;margin:auto;user-select:none;container-type:inline-size}
+.board img,.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.board canvas{touch-action:none;cursor:crosshair}
+.board img{pointer-events:none}
+.board:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#081419aa,transparent 13%,transparent 94%,#101b20b0)}
+.door{position:absolute;transform:translate(-50%,-50%);padding:.2em .65em;font-size:clamp(11px,1.09cqw,23px);color:#fff0d5;line-height:1.35;background:linear-gradient(#253336ed,#101b1df5);border:1px solid #ac9977;border-radius:3px;box-shadow:0 2px 5px #050607a6,inset 0 0 0 1px #0009;letter-spacing:.025em;white-space:nowrap;z-index:1}
+.door:hover,.door.target{color:#98fff0;border-color:#87ffee;background:#0b4040;box-shadow:0 0 9px #45e1cf99}
+.bare .door:not(.target){display:none}
+.live .printer{top:auto;bottom:.35%;left:.6%;width:25%;padding:.3cqw .65cqw 0}
+.live .ticket{font-size:clamp(11px,1.08cqw,18px);padding:.5em .8em .75em;margin:.18em 0 0;line-height:1.2}
+.live .ticket b{font-size:1em;margin:0 0 .2em;padding:0 0 .2em}
+.tools{display:flex;position:absolute;bottom:.65%;right:.7%;padding:.28cqw;z-index:3}
+.tools button{width:3.9cqw;min-width:30px;font-size:clamp(18px,1.9cqw,32px);color:var(--paper)}
+.tools button:hover{color:var(--teal)}
+.tools svg{width:1em;height:1em}
+.live nav{bottom:.25%}
+.live nav button{font-size:clamp(11px,1.02cqw,18px);padding:.05cqw 1.4cqw}
+.live nav svg{height:1.52em}
+@media(max-aspect-ratio:5/4){
+.live .viewport{position:relative;inset:auto;flex:1;min-height:230px}
+.live .printer{position:relative;bottom:auto;left:auto;width:100%;padding:0}
+.live .ticket{font-size:15px;margin:0;padding:9px 12px}
+.live .ticket b{margin-right:8px}
+.live .tools{position:relative;bottom:auto;right:auto;align-self:center;order:3}
+.tools button{width:15vw}
+.live nav{bottom:auto}
+.live nav button{font-size:13px;padding:4px}
+.live #toast{width:90%;max-width:none;font-size:14px;top:15%}
+}
+@media(max-height:500px) and (min-aspect-ratio:5/4){
+.live .ticket{font-size:10px}
+.live nav button{font-size:11px;padding:0 1vw}
+.live nav svg{height:14px}
+.live .viewport{bottom:10%}
+}

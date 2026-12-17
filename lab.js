@@ -12,7 +12,7 @@ function slider(parent,key,title,min,max,start,unit='°'){
  const label=document.createElement('label'),o=document.createElement('output'),el=document.createElement('input')
  label.append(title,o);el.type='range';el.min=min;el.max=max;el.setAttribute('aria-label',title);$(parent).append(label,el)
  sliders[key]={el,start};Object.defineProperty(P,key,{get:()=>+el.value,set:v=>{el.value=Math.round(v);o.textContent=el.value+unit}})
- P[key]=start;el.oninput=()=>{P[key]=el.value;if(parent==='needle')align();if(shown){shown=false;$('compare').textContent='Сравнить'}if(key==='fill'){if(!deposit)deposit=Object.assign(point(),{mode,side});cancelAnimationFrame(flowId)}draw()}
+ P[key]=start;el.oninput=()=>{P[key]=el.value;if(parent==='needle')align();if(parent==='machine')tool(false);if(shown){shown=false;$('compare').textContent='Сравнить'}if(key==='fill')pauseFlow();draw()}
 }
 slider('machine','yaw','Орбитальный поворот',-180,180,0)
 slider('machine','pitch','Краниокаудальный наклон',-90,90,0)
@@ -49,21 +49,28 @@ function align(){
  surfaceOK=!!skinHit
  entry=skinHit?.p||src
  let hit=surfaceOK&&firstHit(models,entry,shaft().negate(),150)
+ let back=surfaceOK&&firstHit(surfaces,entry.clone().addScaledVector(shaft(),-.02),shaft().negate(),149.98)
+ exitSkin=!!back&&back.d+.02<(hit?.d??150)
+ if(exitSkin)hit={d:back.d+.02,name:''}
+ cutDirty=true
  contact=hit?(hit.name.replace('Vertebra ','').replace('Sacrum','крестец').replace('Coccyx','копчик').replace(/Hip bone\.[rl]/,'тазовая кость').replace(/Femur\.[rl]/,'бедренная кость')):''
  limit=surfaceOK?(hit?.d??150):0
  $('advance').max=Math.ceil(limit*10)
  setTravel(0)
 }
 function setTravel(mm){
+ if(running)return
  travel=Math.max(0,Math.min(limit,mm))
  shown=false;$('compare').textContent='Сравнить'
  hidden=false;$('hide').textContent='Скрыть'
  const stop=!!contact&&travel>=limit
- $('advance').value=Math.round(travel*10)
+ $('advance').value=travel>=limit?Math.ceil(limit*10):Math.round(travel*10)
  $('depthval').textContent=travel.toFixed(1).replace('.',',')+' мм'
- $('proximity').textContent=!surfaceOK?'Точка вне поверхности модели':stop?'Контакт с костью · '+contact:contact?'До кости по оси ≈ '+(limit-travel).toFixed(1).replace('.',',')+' мм':'На пути иглы кость не обнаружена'
+ $('proximity').textContent=!surfaceOK?'Точка вне поверхности модели':exitSkin?'До выхода из модели · '+(limit-travel).toFixed(1)+' мм':stop?'Контакт с костью · '+contact:contact?'До кости по оси ≈ '+(limit-travel).toFixed(1).replace('.',',')+' мм':'На пути иглы кость не обнаружена'
  $('depthbox').classList.toggle('stop',stop)
- $('advance').disabled=!surfaceOK
+ $('normalDepth').textContent='По вертикали · '+(shaft().z*travel).toFixed(1).replace('.',',')+' мм　/　вне тела · '+(150-travel).toFixed(1).replace('.',',')+' мм'
+ if(!cloud)$('note').textContent=travel<1.5?'Продвиньте иглу по разрезу. Контраст доступен в модели от 1,5 мм.':'Рассеяние от кончика с учётом костных поверхностей. Объём условный.'
+ lockFlow(false)
  for(let e of document.querySelectorAll('[data-step]'))e.disabled=+e.dataset.step>0?travel>=limit:travel===0
  $('homeTip').disabled=!travel
  $('advance').setAttribute('aria-valuetext',$('depthval').textContent)
@@ -74,7 +81,7 @@ $('homeTip').onclick=()=>setTravel(0)
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setTravel(travel+Number(b.dataset.step)))
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog').open||e.ctrlKey||e.altKey||e.metaKey)return
- if(e.code==='KeyW'||e.code==='KeyS'){e.preventDefault();setTravel(travel+(e.code==='KeyW'?1:-1)*(e.shiftKey?5:1))}
+ if(e.code==='KeyW'||e.code==='KeyS'){e.preventDefault();setTravel(travel+(e.code==='KeyW'?1:-1)*(e.shiftKey?5:precision?.1:1))}
 })
 const origin=()=>center().add(V(P.trans,P.shift,0)),rotation=()=>new T.Quaternion().setFromEuler(new T.Euler(-P.pitch*rad,P.yaw*rad,P.roll*rad,'YXZ'))
 function projector(){
@@ -118,10 +125,6 @@ function expose(project){
  }
  bc.putImageData(im,0,0)
 }
-function branches(){
- const s=deposit.side,t=deposit.mode
- return (t===0?[[[0,0,0],[-7*s,3,0],[-15*s,4,-2],[-17*s,17,-4],[-17*s,31,-4]],[[0,0,0],[8*s,-5,-1],[19*s,-12,-3],[27*s,-22,-5]],[[-15*s,4,-2],[-16*s,-7,-2],[-17*s,-15,-3]]]:t===1?[[[0,0,0],[2*s,4,2],[3*s,9,4],[2*s,13,5]],[[0,0,0],[-1*s,-4,-1],[-3*s,-8,-2],[-4*s,-10,-2]]]:[[[0,0,0],[3*s,9,-3],[2*s,19,-10],[5*s,27,-13],[8*s,38,-12],[9*s,47,-9]],[[0,0,0],[-1*s,-6,1],[-3*s,-13,4]]]).map(line=>new T.CatmullRomCurve3(line.map(p=>V(...p).add(deposit))))
-}
 function draw(){
  if(queued)return
  queued=true;requestAnimationFrame(render)
@@ -133,15 +136,8 @@ function render(){
  ctx.drawImage(base,0,0)
  ctx.save();ctx.beginPath();ctx.arc(290,290,285,0,7);ctx.clip()
  ctx.lineCap='round';ctx.lineJoin='round'
- if(deposit&&P.fill){
- for(let curve of branches()){
- ctx.beginPath()
- for(let j=0;j<=P.fill;j++)ctx.lineTo(...project(...curve.getPoint(j/100).toArray()).slice(0,2))
- for(let [w,a] of [[6,.18],[3,.35],[1.6,.72]]){
- ctx.strokeStyle=reverse?'rgba(250,250,250,'+a+')':'rgba(9,13,15,'+a+')';ctx.lineWidth=w*size/P.field;ctx.stroke()
- }
- }
- }
+ evolve();inkFilm(project)
+ drawDepth()
  if(!hidden&&surfaceOK){
  let [x,y]=project(...point().toArray()),[a,b]=project(...point().addScaledVector(shaft(),150).toArray())
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=reverse?'#fff':'#161518';ctx.lineWidth=Math.max(2,1.25*size/P.field);ctx.stroke()
@@ -153,6 +149,7 @@ function render(){
  ctx.font='16px monospace';ctx.fillStyle='#9bddd2'
  ctx.fillText('PC / SIM',14,24);ctx.fillText(P.roll+'°',520,24)
  if(shown&&snapshot)ctx.drawImage(snapshot.img,0,0)
+ $('fastSide').textContent=Math.abs(P.yaw)===90?'Прямая':'Боковая'
  $('degrees').textContent=P.yaw+'° / '+P.pitch+'°'
  $('info').textContent=shown?'Снимок · '+snapshot.label:'Дуга '+P.yaw+'°   /   Наклон '+P.pitch+'°'
  $('state').textContent=P.fill?P.fill+'%':'Готов'
@@ -162,35 +159,32 @@ function render(){
  }
  world?.update()
 }
-function clearFlow(){shown=false;$('compare').textContent='Сравнить';cancelAnimationFrame(flowId);deposit=null;P.fill=0;draw()}
+function clearFlow(){shown=false;$('compare').textContent='Сравнить';cancelAnimationFrame(flowId);deposit=null;cloud=null;P.fill=0;sliders.fill.el.disabled=true;lockFlow(false);setTravel(travel)}
 function reset(){
+ cancelAnimationFrame(flowId);running=false;cloud=null;deposit=null
  if(world){if(transparent)$('see').click();$('back').click()}
  for(let k in sliders)P[k]=sliders[k].start
- P.x=side*(mode===2?52:45);P.a=side*18;P.field=mode===2?285:234
+ P.x=side*[45,30,52][mode];P.a=side*[18,10,18][mode];P.field=mode===2?285:234
  hidden=false;reverse=false;shown=false;snapshot=null;$('compare').disabled=true;$('compare').textContent='Сравнить';$('finish').hidden=true
  $('quest').textContent='Сохраните кадр, измените проекцию и сравните положение кончика иглы.'
  $('hide').textContent='Скрыть';$('invert').classList.remove('on');$('levels').hidden=mode===2;$('levels').style.display=mode===2?'none':'flex'
  $('level').textContent=(mode===2?'КПС':names[level])+' · '+(side===1?'слева':'справа')
- $('note').textContent=['Шаблон вдоль корешка с медиальной ветвью.','Короткий шаблон суставной щели.','Вытянутый шаблон с изгибом вдоль КПС.'][mode]+' Рисунок задан сценарием и не доказывает попадание.'
  select('.modes button',mode);select('#levels button',level);$('right').classList.toggle('on',side<0);$('left').classList.toggle('on',side>0)
  align();tool(false);clearFlow()
 }
 function tool(b){moveTip=b;$('arc').classList.toggle('on',!b);$('tip').classList.toggle('on',b);$('hint').textContent=b?'Перетащите точку на прямой проекции. Глубина сбросится до нуля.':'Потяните по снимку для поворота. Чтобы видеть ход иглы, выберите «Боковая».'}
 names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{level=i;reset()};$('levels').append(b)})
 document.querySelectorAll('.modes button').forEach((e,i)=>e.onclick=()=>{mode=i;reset()})
-document.querySelectorAll('.presets button').forEach((e,i)=>e.onclick=()=>{P.yaw=[0,35,90][i]*-side;P.pitch=P.roll=0;shown=false;$('compare').textContent='Сравнить';draw()})
+document.querySelectorAll('.presets button').forEach((e,i)=>e.onclick=()=>{tool(false);P.yaw=[0,35,90][i]*-side;P.pitch=P.roll=0;shown=false;$('compare').textContent='Сравнить';draw()})
 $('arc').onclick=()=>tool(false);$('tip').onclick=()=>{tool(true);P.yaw=P.pitch=P.roll=0;shown=false;$('compare').textContent='Сравнить';hidden=false;$('hide').textContent='Скрыть'}
 $('hide').onclick=()=>{hidden=!hidden;$('hide').textContent=hidden?'Показать':'Скрыть';draw()}
 $('right').onclick=()=>{side=-1;reset()};$('left').onclick=()=>{side=1;reset()}
 $('clean').onclick=clearFlow;$('reset').onclick=reset
 $('invert').onclick=()=>{reverse=!reverse;$('invert').classList.toggle('on',reverse);draw()}
 $('help').onclick=()=>document.querySelector('dialog').showModal()
-$('inject').onclick=()=>{
- clearFlow();deposit=Object.assign(point(),{mode,side})
- let start=performance.now()
- function flow(t){P.fill=Math.min(100,(t-start)/19);draw();if(P.fill<100)flowId=requestAnimationFrame(flow)}
- flowId=requestAnimationFrame(flow)
-}
+$('inject').onclick=()=>beginFlow()
+$('pauseFlow').onclick=()=>running?pauseFlow():runFlow()
+$('speed').onchange=()=>{if(running){pauseFlow();runFlow()}}
 $('hold').onclick=()=>{
  shown=false;render();let img=document.createElement('canvas');img.width=img.height=size;img.getContext('2d').drawImage(film,0,0)
  snapshot={img,axis:projector().Z,label:P.yaw+'° / '+P.pitch+'°'};$('compare').disabled=false;$('compare').textContent='Сравнить';$('quest').textContent='Измените направление дуги, затем нажмите «Сравнить».'
@@ -289,9 +283,11 @@ function operatingRoom(){
  block(room,steel,-899,0,-30,170,180,284);block(room,ivory,-802,0,0,334,190,142)
  const link=tube(room,steel,[0,0,0],[0,1,0],55)
  for(let y of [-250,250])for(let x of [-1047,-754])oval(room,dark,x,y,-882,41,47,40)
- rod(needle,steel,0,0,0,150,1.8);rod(needle,amber,0,0,149,171,6);rod(needle,ivory,0,0,171,208,8);rod(needle,mint,0,0,208,216,9)
- oval(needle,amber,0,0,0,3,3,3)
- const inkMat=material(0xec872e)
+ rod(needle,steel,0,0,0,150,.7);for(let z=10;z<150;z+=10)rod(needle,dark,0,0,z,z+(z%50===0?3:1),.75);rod(needle,amber,0,0,149,171,6);rod(needle,ivory,0,0,171,208,8);rod(needle,mint,0,0,208,216,9)
+ oval(needle,amber,0,0,0,1.1,1.1,1.1)
+ const inkMat=new T.PointsMaterial({color:0xffac45,size:1.4,transparent:true,opacity:.36,depthWrite:false})
+ const particles=new T.Points(new T.BufferGeometry(),inkMat)
+ ink.add(particles)
  let oldD,oldF
  function update(){
  arm.position.copy(origin());arm.quaternion.copy(rotation())
@@ -300,23 +296,35 @@ function operatingRoom(){
  needle.position.copy(point());needle.quaternion.setFromUnitVectors(V(0,0,1),shaft());needle.visible=!hidden&&surfaceOK
  patient.visible=!transparent
  if(oldD!==deposit||oldF!==P.fill){
- ink.children.forEach(c=>c.geometry.dispose());ink.clear();oldD=deposit;oldF=P.fill
- if(deposit&&P.fill)for(let curve of branches()){
- let pts=Array.from({length:17},(_,i)=>curve.getPoint(i*P.fill/1600))
- mesh(ink,new T.TubeGeometry(new T.CatmullRomCurve3(pts),30,2.1,8,false),inkMat)
+  particles.visible=!!cloud&&!!P.fill
+  if(oldD!==deposit){
+   particles.geometry.dispose()
+   particles.geometry=new T.BufferGeometry()
+   if(cloud)particles.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(cloud.coords.length),3))
+   particles.frustumCulled=false
+  }
+  if(cloud){
+   let a=particles.geometry.attributes.position,n=0
+   for(let j=0;j<cloud.birth.length;j++)if(cloud.birth[j]<=P.fill)a.setXYZ(n++,cloud.coords[3*j],cloud.coords[3*j+1],cloud.coords[3*j+2])
+   a.needsUpdate=true;particles.geometry.setDrawRange(0,n)
+  }
+  oldD=deposit;oldF=P.fill
  }
- }
- let target=radius<1400?center():V(-100,-98,-84)
+ let target=radius<380?point():radius<1400?center():V(-100,-98,-84)
  cam.position.copy(target).addScaledVector(V(Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el)),radius);cam.lookAt(target)
  renderer.render(room,cam)
  }
  drag(renderer.domElement,(dx,dy)=>{az-=dx*.012;el=Math.max(-1.4,Math.min(1.53,el+dy*.012));update()})
- box.onwheel=e=>{e.preventDefault();radius=Math.max(360,Math.min(6000,radius*Math.exp(e.deltaY*.001)));update()}
+ box.onwheel=e=>{e.preventDefault();radius=Math.max(145,Math.min(6000,radius*Math.exp(e.deltaY*.001)));update()}
  $('see').onclick=()=>{transparent=!transparent;$('see').classList.toggle('on',transparent);update()}
  $('closeup').onclick=()=>{radius=695;az=.59;el=.74;update()}
+ $('macro').onclick=()=>{radius=174;az=side<0?2.88:.26;el=.55;if(!transparent)$('see').click();update()}
  $('back').onclick=()=>{radius=3550;az=.58;el=.51;update()}
  new ResizeObserver(()=>{cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix();renderer.setSize(box.clientWidth,box.clientHeight);update()}).observe(box)
  return {update}
 }
-try{world=operatingRoom()}catch(e){console.error(e);$('fail').hidden=false;for(let id of ['back','closeup','see'])$(id).disabled=true}
+function boot09(){
+try{world=operatingRoom()}catch(e){console.error(e);$('fail').hidden=false;for(let id of ['back','closeup','see','macro'])$(id).disabled=true}
 reset()
+
+}

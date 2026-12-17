@@ -153,7 +153,7 @@ function queue(){
  (next?btn('Далее · '+time(next)+' →','skip('+next+')',w.length||open!=null?'full':'primary full'):'')+
  (agenda.every(done)?btn('Закрыть смену →','closeDay()','full primary'):'')+
  (!state.audit&&clues().length>=2?btn('Проверить рассылку','audit()','full'):'')+
- '<div class="slip"><em>'+time(state.events[0].at)+' · Событие</em><p>'+state.events[0].text+'</p></div>'
+ btn('С-дуга · учебная модель','training09()','full')+'<div class="slip"><em>'+time(state.events[0].at)+' · Событие</em><p>'+state.events[0].text+'</p></div>'
 }
 function floorHtml(){
  let labels=Object.entries(stations).filter(([n,a])=>a[2]&&n!=14).map(([n,[x,y,t,a,b]])=>
@@ -213,18 +213,19 @@ function dayReport(){
 }
 function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
 function guide(){
- modal('Одна смена','<p>Версия 0.8 · В кабинете врача доступны атлас, учебные снимки и навыки. На приёме откройте «Тесты и консилиум», отправьте запрос и изучите результат до решения. На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
+ modal('Одна смена','<p>Версия 0.9 · В кабинете врача доступны атлас, учебные снимки и навыки. На приёме откройте «Тесты и консилиум», отправьте запрос и изучите результат до решения. На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
 }
 function renderShift(scroll){
  remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
  let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
- if(state.phase==='report')content+='<div class="panel progress07">'+skills08()+'</div>'
+ if(state.phase==='report')content+='<div class="panel progress07"><p>С-дуга · сеансы '+(state.practice?.visits||0)+' · сравнения '+(state.practice?.passed||0)+'</p>'+skills08()+'</div>'
  if(state.phase==='visit'&&rounds[state.id]||state.phase==='exam'){
   let count=(current().orders||[]).filter(o=>!o.read&&o.due<=state.minute).length
   content=btn('Тесты и консилиум'+(count?' · готово '+count:''),"phase('lab')",count?'full warn':'full')+content
  }
+ if(state.phase==='visit'&&scheduled(state.id))content+=btn('Практикум на фантоме · С-дуга','training09()','full')
  if(state.phase==='outcome')content=compare07(state.id)+content
  if(state.phase==='end')content+=agenda.map(compare07).join('')
  if(state.phase==='plan'&&scheduled(state.id)){
@@ -239,3 +240,29 @@ function renderShift(scroll){
  if(scroll)scrollTo(0,0)
 }
 render()
+
+// Skills lab is separate from patient care. No procedural outcome is inferred.
+function training09(){
+ let active=state.phase==='visit'&&scheduled(state.id)||state.phase==='board'&&!state.trip
+ if(!active)return
+ let nextAlarm=[840,930].find(t=>t>state.minute)
+ let blocked=nextAlarm!=null&&nextAlarm<=state.minute+10
+ modal('Практикум · С-дуга','<p>Отдельный фантом. Задание на сравнение двух проекций не влияет на медицинский план пациента.</p><p>Один сеанс занимает 10 игровых минут и одно окно команды. Время и ресурс списываются при открытии.</p>'+
+ (blocked?'<p class="red">Команда недоступна перед срочным вызовом.</p>':!state.coverage[0]?'<p>На сегодня все окна команды заняты.</p>':'')+
+ btn('Открыть тренажёр','launch09()','full primary',blocked||!state.coverage[0]))
+}
+function launch09(){
+ if(!state.coverage[0]||state.trip||[840,930].some(t=>t>state.minute&&t<=state.minute+10))return
+ state.coverage[0]--;advance(state.minute+10)
+ state.practice??={visits:0,passed:0}
+ state.practice.visits++
+ log('Практикум на фантоме · 10 мин');render(false)
+ modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=09"></iframe>','room09')
+}
+addEventListener('message',e=>{
+ const f=pop.querySelector('#sim09')
+ if(!pop.open||!f||e.source!==f.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin)||e.data!=='projected-ok')return
+ state.practice.passed++
+ log('С-дуга · проекции сопоставлены')
+ render(false)
+})

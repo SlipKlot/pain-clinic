@@ -15,3 +15,20 @@ main{max-width:1720px;margin:auto;padding:14px 2%}.modes{margin-bottom:12px}.mod
 #depthbox.stop{border-color:#e39d55;background:#302620}
 #depthbox.stop #proximity{color:#ffbc76}
 @media(min-width:1001px){.screen{width:min(100%,max(320px,53vh));margin:auto}}
+#cut{margin-top:6px;border-radius:4px;cursor:ew-resize;border:1px solid #354e51}
+.legend{font:12px/1.35 Arial;color:#b6cdc9;margin:5px 0}
+#depthbox #fine{font-size:13px;padding:4px 10px}
+#depthbox .row button{font-size:14px;min-height:34px}
+#depthbox .row{flex-wrap:nowrap;gap:3px}
+#depthbox button#homeTip{flex:1.4}
+#depthbox output{white-space:nowrap}
+select{font:15px Os;color:var(--teal);border:1px solid var(--line);background:#17272d;padding:8px;border-radius:4px;flex:1;min-width:0}
+#amount{flex:2}
+#inject{flex:1.7}
+@media(min-width:1001px){.screen{width:min(100%,max(310px,48vh))}}
+@media(max-width:660px){#depthbox{padding:7px}#depthbox .row button{font-size:13px}#depthbox .row button[data-step$="5"]{display:none}.modes button{overflow-wrap:anywhere}.row button{min-height:36px}}
+#depthbox .read button{font-size:13px;padding:5px 8px}
+#depthbox .read:first-child{gap:4px;flex-wrap:wrap}
+#depthbox .read:first-child b{margin-right:auto}
+#depthbox #fastInject{color:#ffcf89;border-color:#c58c48}
+@media(max-width:500px){#depthbox .read:first-child b{width:100%;font-size:12px}#depthbox .read:first-child button{flex:1;min-height:33px;padding:4px}}

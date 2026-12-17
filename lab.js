@@ -7,11 +7,11 @@ base.width=base.height=size
 const bc=base.getContext('2d'),P={},sliders={},select=(selector,i)=>document.querySelectorAll(selector).forEach((el,k)=>el.classList.toggle('on',k===i))
 let mode=0,side=-1,level=1,hidden=false,transparent=false,reverse=false,moveTip=false,snapshot,shown=false,deposit=null,flowId,prev='',queued=false,world
 const names=['L3–L4','L4–L5','L5–S1'],centres=[[0,29,0],[0,0,0],[0,-34,10],[0,-94,33]]
-const center=()=>V(...centres[mode===2?3:level])
+const center=()=>lesson92?V(...lesson92.origin):V(...centres[mode===2?3:level])
 function slider(parent,key,title,min,max,start,unit='°'){
  const label=document.createElement('label'),o=document.createElement('output'),el=document.createElement('input')
- label.append(title,o);el.type='range';el.min=min;el.max=max;el.setAttribute('aria-label',title);$(parent).append(label,el)
- sliders[key]={el,start};Object.defineProperty(P,key,{get:()=>+el.value,set:v=>{el.value=Math.round(v);o.textContent=el.value+unit}})
+ label.append(title,o);el.type='range';el.min=min;el.max=max;if(['x','y'].includes(key))el.step=.01;el.setAttribute('aria-label',title);$(parent).append(label,el)
+ sliders[key]={el,start};Object.defineProperty(P,key,{get:()=>+el.value,set:v=>{el.value=el.step==="0.01"?Math.round(v*100)/100:Math.round(v);o.textContent=el.value+unit}})
  P[key]=start;el.oninput=()=>{P[key]=el.value;if(parent==='needle')align();if(parent==='machine')tool(false);if(shown){shown=false;$('compare').textContent='Сравнить'}if(key==='fill')pauseFlow();draw()}
 }
 slider('machine','yaw','Орбитальный поворот',-180,180,0)
@@ -80,7 +80,7 @@ $('advance').oninput=e=>setTravel(+e.target.value/10)
 $('homeTip').onclick=()=>setTravel(0)
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setTravel(travel+Number(b.dataset.step)))
 document.addEventListener('keydown',e=>{
- if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return
+ if(lesson92||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.code==='KeyW'||e.code==='KeyS'){e.preventDefault();setTravel(travel+(e.code==='KeyW'?1:-1)*(e.shiftKey?5:precision?.1:1))}
 })
 const origin=()=>center().add(V(P.trans,P.shift,0)),rotation=()=>new T.Quaternion().setFromEuler(new T.Euler(-P.pitch*rad,P.yaw*rad,P.roll*rad,'YXZ'))
@@ -153,15 +153,17 @@ function render(filmOnly=false){
  let [ex,ey]=project(...entry.toArray())
  ctx.fillStyle='#66fce3';ctx.fillRect(ex-3,ey-3,6,6)
  }
+ if(lesson92)mark92(project)
  ctx.restore()
  ctx.font='16px monospace';ctx.fillStyle='#9bddd2'
  ctx.fillText('PC / SIM',14,24);ctx.fillText(P.roll+'°',520,24)
  if(shown&&snapshot)ctx.drawImage(snapshot.img,0,0)
  $('fastSide').textContent=Math.abs(P.yaw)===90?'Прямая':'Боковая'
+ if(lesson92&&filmOnly!==true)readouts92()
  $('degrees').textContent=P.yaw+'° / '+P.pitch+'°'
  $('info').textContent=shown?'Снимок · '+snapshot.label:'Дуга '+P.yaw+'°   /   Наклон '+P.pitch+'°'
  $('state').textContent=P.fill?P.fill+'%':'Готов'
- if(snapshot&&snapshot.axis.angleTo(projector().Z)>rad*15&&snapshot.axis.angleTo(projector().Z)<rad*165&&shown){
+ if(!lesson92&&snapshot&&snapshot.axis.angleTo(projector().Z)>rad*15&&snapshot.axis.angleTo(projector().Z)<rad*165&&shown){
  $('quest').textContent='Сравнение выполнено. Разные проекции помогают увидеть смещение по глубине. Это не оценка положения иглы.'
  $('finish').hidden=parent===window
  }
@@ -206,7 +208,7 @@ function drag(el,fn){
  el.onlostpointercapture=()=>last=null
 }
 drag(film,(dx,dy,e)=>{
- if(shown)return
+ if(lesson92||shown)return
  if(moveTip){
  let b=film.getBoundingClientRect(),{X,Y,Z}=projector(),h=entry.clone().sub(origin()).dot(Z),k=P.field*(605+h)/605/b.width
  let v=origin().addScaledVector(Z,h).addScaledVector(X,(e.clientX-b.x-b.width/2)*k).addScaledVector(Y,(b.y+b.height/2-e.clientY)*k).sub(center())

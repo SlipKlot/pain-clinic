@@ -44,3 +44,28 @@ select{font:15px Os;color:var(--teal);border:1px solid var(--line);background:#1
 .pair91{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pair91>div{min-width:0}.pair91 img,.pair91 canvas{width:100%;max-height:58vh;object-fit:contain;background:black;margin-top:8px}
 @media(max-width:660px){header{flex-wrap:wrap}header button{font-size:13px;padding:5px 7px}.pair91{grid-template-columns:1fr}.pair91 canvas,.pair91 img{max-height:32vh}#layers button{min-height:34px}}
+.school,.lessonTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.school{padding:9px 12px;border:1px solid #54756f;border-radius:6px;background:#102124;margin-bottom:10px}
+.school strong{font-weight:400;letter-spacing:.07em;color:var(--teal);text-transform:uppercase}
+.school select{max-width:440px;min-width:200px}
+.lessonWarning,.guided .modes,.guided #freelab,.guided #machine,.guided .presets,.guided #depthbox .read:first-child,.guided #depthbox .row,.guided #advance,.guided #depthbox .legend,.guided #lens,.guided #hint,.guided #depthbox~.row{display:none}
+.guided .lessonWarning{display:block;color:#eec28a;font:13px/1.4 Arial;margin:8px 0}
+.guided .grid{grid-template-columns:1fr 1.35fr;max-width:1240px;margin:auto}
+.guided #scene{height:clamp(240px,32vw,460px)}
+.guided #film,.guided #cut{pointer-events:none}
+.guided #depthbox{margin:0}
+#teach{margin-top:8px;background:#0e2026;border:1px solid #456361;border-radius:6px;padding:10px 14px}
+.lessonTop{justify-content:space-between}
+.bars92{display:flex;gap:4px;margin:7px 0}
+.bars92 i{flex:1;height:4px;background:#394b4c}.bars92 .passed{background:var(--teal)}.bars92 .now{background:var(--gold)}
+#teach strong{font-size:19px;font-weight:400}
+#teach p{margin:5px 0;color:#e1e7e0}
+#teach output{display:block;margin:5px 0;letter-spacing:0}
+#scrub92{height:22px;cursor:ew-resize}
+#series92{width:min(1100px,96vw);max-width:96vw}
+#series92 a{color:var(--teal)}#series92 details{margin-top:14px}
+.trio92{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.trio92 canvas{margin-top:6px;cursor:auto}
+#answers92 button{margin:3px;max-width:98%}
+#explain92{color:var(--gold)}
+@media(max-width:660px){.school{padding:6px;gap:5px}.school strong{font-size:14px}.school select{flex-basis:100%;max-width:100%;font-size:15px}.guided .screen{width:min(100%,39dvh);margin:auto}.guided #scene{height:250px}.guided .monitor h2{font-size:13px}.guided #teach{padding:8px}.trio92{display:flex;overflow:auto;scroll-snap-type:x mandatory}.trio92>div{flex:0 0 73%;scroll-snap-align:start}#answers92 button{width:98%;padding:10px}#teach .row{flex-wrap:nowrap}}

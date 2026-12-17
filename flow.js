@@ -69,7 +69,7 @@ function spread(src){
    let gain=Math.exp(.32*drift-.62*jet*Math.exp(-(x*x+y*y+z*z)/13)+close*.74*guide)
    // A nerve sleeve and the epidural envelope communicate more readily
    // than either does with loose tissue. This is a model parameter.
-   let boundary=zone===dest?1:zone&&dest?1.45:zone?.015:.055
+   let boundary=zone===dest?1:zone&&dest?1.45:zone?.002:.055
    sum+=boundary*bias*gain*(.73+.54*random());a.push([sum,t])
   }
   let value={a,sum,x,y,z,close};neighbours.set(k,value);return value

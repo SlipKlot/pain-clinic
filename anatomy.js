@@ -21,6 +21,11 @@ rootPaths.forEach((line,i)=>{
  closedTube(curve,1.25,'roots',name)
  closedTube(curve,3.5,'sheath',name)
 })
+// S1 centreline follows the first paired sacral branches of the atlas.
+for(let s of [-1,1]){
+ const path=new T.CatmullRomCurve3([[1.65,-44.3,22.1],[6.7,-49.9,26.3],[11.5,-53.3,28.5],[17.9,-55.5,29.4],[20,-56.4,30.2],[21.5,-58.4,26.4],[20,-63,18.7],[20.5,-67,13.5]].map(([x,y,z])=>V(s*x,y,z)))
+ for(let [r,t] of [[1.25,'roots'],[3.5,'sheath']])closedTube(path,r,t,'S1'+(s<0?' пр.':' лев.'))
+}
 const order91=['epidural','sheath','capsule','disc','dura','roots']
 const volumes=tissue.filter(m=>m.name!=='Конский хвост').sort((a,b)=>order91.indexOf(a.tag)-order91.indexOf(b.tag))
 for(const m of volumes){
@@ -28,10 +33,10 @@ for(const m of volumes){
 }
 // Scan the closed envelopes in depth. Each column uses paired crossings, never a
 // bounding-box classification. Rendering toggles deliberately do not affect physics.
-function tissueGrid(src,n,step){
+function tissueGrid(src,n,step,meshes=volumes){
  const out=new Uint8Array(n*n*n),h=(n-1)/2,ds=h*step
  const origin=src.clone().addScalar(-ds).add(V(.000031,.000017,0)),end=origin.clone().addScalar(ds*2)
- for(const {tag,p,f,box} of volumes){
+ for(const {tag,p,f,box} of meshes){
   if(box.max.x<origin.x||box.min.x>end.x||box.max.y<origin.y||box.min.y>end.y||box.max.z<origin.z||box.min.z>end.z)continue
   const points=[],columns=new Map()
   for(let i=0;i<p.length;i+=3)points.push(V().fromArray(p,i).sub(origin).multiplyScalar(1/step))

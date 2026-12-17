@@ -1,7 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAIN CLINIC • Рентген-операционная</title>
-<link rel="stylesheet" href="lab.css?v=091">
-<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.1</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
+<link rel="stylesheet" href="lab.css?v=092">
+<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.2</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
 <main>
+<div class="school"><strong>Уроки С-дуги</strong><select id="lesson" aria-label="Выбор урока"><option value="">Свободный режим</option></select><button id="switchSide" hidden>Справа</button><button id="exitLesson" hidden>К свободному режиму</button></div>
 <div class="modes"><button>01 &nbsp; Трансфораминальная блокада</button><button>02 &nbsp; Фасеточный сустав</button><button>03 &nbsp; Крестцово-подвздошный сустав</button></div>
 <div class="grid">
 <section><h2>Операционная <em>3D</em></h2>
@@ -15,7 +16,7 @@
 </section>
 <section class="monitor"><h2>Проекция <em id="level"></em></h2>
 <div class="screen"><canvas width="580" height="580" id="film"></canvas><small id="info"></small></div>
-<div id="depthbox">
+<div id="teach" hidden></div><div class="lessonWarning">Углы и глубина заданы для фантома. Сосудистое распространение не моделируется.</div><div id="depthbox">
 <div class="read"><b>Разрез по оси</b><button id="fastSide">Боковая</button><button id="fastInject">Контраст</button><button id="fine">Точный ход</button></div>
 <canvas id="cut" width="720" height="190" aria-label="Продольный разрез модели. Тяните вправо для продвижения иглы"></canvas>
 <div class="legend">Тяните по разрезу　← назад　·　вперёд →</div>
@@ -28,7 +29,7 @@
 <div id="lens"></div>
 <div class="row"><button id="hold">Сохранить кадр</button><button disabled id="compare">Сравнить</button></div>
 </section>
-<section><h2>Инструменты <em>SIM</em></h2>
+<section id="freelab"><h2>Инструменты <em>SIM</em></h2>
 <div class="row"><button id="right">Справа</button><button id="left">Слева</button></div>
 <div id="levels" class="row"></div>
 <h2>Игла <button id="hide">Скрыть</button></h2><div id="needle"></div><p>Смена точки входа или наклона возвращает иглу на кожу. Для движения по оси используйте шкалу под снимком или W / S.</p>
@@ -41,7 +42,7 @@
 <button hidden id="finish">Завершить практикум</button></section></div>
 <footer>POCUS MOSCOW GAMES &nbsp; / &nbsp; Учебная симуляция. Геометрия и контраст условны. Для клинической навигации не предназначена.</footer></main>
 <dialog><h2>О тренажёре <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
-<p>Рентгенограмма синтезируется по трёхмерным поверхностям костей. Видимая плотность зависит от толщины и взаимного наложения. Это не КТ и не снимок пациента.</p>
+<p>В уроке выберите процедуру и сторону. Используйте «Показать» или двигайте ползунок этапа. Последовательно сверьте позиции и изучите ранний и поздний кадры. Указаны координаты виртуального аппарата и условные фазы фантома. Зачёт относится только к прохождению урока. Нет детекции сосудистого компонента, интратекального распространения и дефектов капсулы.</p><p>Рентгенограмма синтезируется по трёхмерным поверхностям костей. Видимая плотность зависит от толщины и взаимного наложения. Это не КТ и не снимок пациента.</p>
 <p>В режиме «Точка входа» перетащите маркер на прямой проекции или используйте ползунки в разделе «Игла». Изменение точки или наклона сбрасывает глубину. Глубина отсчитывается от поверхности модели вдоль оси иглы. W продвигает её на 1 мм, S отводит на 1 мм, Shift меняет шаг на 5 мм. Жёлтое кольцо отмечает кончик. В «Боковой» проекции движение заметнее.</p>
 <p>Разрез построен вдоль оси иглы. Это сечение сеток, а не вторая флюорограмма. В режиме «Точный ход» движение пальца замедлено в 10 раз. При глубине менее 1,5 мм запуск контраста ограничен разрешением сетки.</p><p>При первом пересечении с поверхностью кости движение останавливается. Отсутствие пересечения относится только к видимым костным моделям в пределах виртуальной длины иглы. Контакт не означает достижения клинической цели.</p>
 <p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Диски и сетка конского хвоста взяты из Z-Anatomy. Толщина корешков L3–L5 и окружающие зоны, дуральный мешок, границы эпидуральной области и суставные капсулы реконструированы приближённо. Сосудистый и интратекальный перенос не моделируются. Капсулы показаны как объёмы вокруг суставных поверхностей. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
@@ -55,4 +56,8 @@
  <div><small>Ваш учебный снимок</small><img hidden id="example91" alt="Локальный снимок"><p>Выберите обезличенный PNG или JPEG. Файл открывается локально, не отправляется на сервер и не сохраняется игрой.</p><input id="file91" type="file" accept="image/jpeg,image/png"><button id="clearRef">Убрать снимок</button></div></div>
  <p>Сопоставляйте направление проекции, границы и неоднородность тени. Масштабы и анатомия могут различаться. Это учебный просмотр без совмещения изображений.</p>
  <p>Примеры в публикациях<br><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/">Madhavan и соавт. · рис. 5–6 · эпидуральное распространение ↗</a><br><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4656236/">Артрография · рис. 17 · фасеточные суставы ↗</a></p></dialog>
- <script src="tissue.js?v=091"></script><script src="lab.js?v=091"></script><script src="depth.js?v=091"></script><script src="flow.js?v=091"></script><script src="anatomy.js?v=091"></script><script>setup91();boot09()</script></html>
+ <dialog id="series92"><h2>Серия <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
+<em id="reviewName"></em><div class="trio92"><div>Начало · прямая<canvas width="580" height="580" id="early92"></canvas></div><div>Поздняя · прямая<canvas width="580" height="580" id="late92"></canvas></div><div>Поздняя · боковая<canvas width="580" height="580" id="side92"></canvas></div></div>
+<div id="answers92"></div><details><summary>Объяснение и ограничения</summary><p id="pattern92"></p><p>Условные фазы и распределение на фантоме. Внутрисосудистый и интратекальный компоненты не воспроизводятся.</p>
+<a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002863/">IPSIS · 2025 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/">Рентгенограммы · рис. 2–6 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5406725/">S1 · рис. 2 ↗</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/10512224/">КПС ↗</a></details></dialog>
+<script src="tissue.js?v=092"></script><script src="lab.js?v=092"></script><script src="depth.js?v=092"></script><script src="flow.js?v=092"></script><script src="anatomy.js?v=092"></script><script src="lessons.js?v=092"></script><script>setup91();boot09();setup92()</script></html>

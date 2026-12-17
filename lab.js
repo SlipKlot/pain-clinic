@@ -56,6 +56,7 @@ function align(){
  cutDirty=true
  contact=hit?(hit.name.replace('Vertebra ','').replace('Sacrum','крестец').replace('Coccyx','копчик').replace(/Hip bone\.[rl]/,'тазовая кость').replace(/Femur\.[rl]/,'бедренная кость')):''
  limit=surfaceOK?(hit?.d??150):0
+ obstacle100=surfaceOK&&firstHit(protected100,entry,shaft().negate(),limit)
  $('advance').max=Math.ceil(limit*10)
  setTravel(0)
 }
@@ -70,7 +71,7 @@ function setTravel(mm){
  $('proximity').textContent=!surfaceOK?'Точка вне поверхности модели':exitSkin?'До выхода из модели · '+(limit-travel).toFixed(1)+' мм':stop?'Контакт с костью · '+contact:contact?'До кости по оси ≈ '+(limit-travel).toFixed(1).replace('.',',')+' мм':'На пути иглы кость не обнаружена'
  $('depthbox').classList.toggle('stop',stop)
  $('normalDepth').textContent='По вертикали · '+(shaft().z*travel).toFixed(1).replace('.',',')+' мм　/　вне тела · '+(150-travel).toFixed(1).replace('.',',')+' мм'
- if(!cloud)$('note').textContent=blocked91(region91)?'В этом слое симуляция контраста недоступна.':travel<1.5?'Продвиньте иглу по разрезу. Контраст доступен в модели от 1,5 мм.':'Рассеяние от кончика с учётом костных поверхностей. Объём условный.'
+ if(!cloud)$('note').textContent=crossing100()?'Контраст заблокирован. Пересечение по ходу иглы.':blocked91(region91)?'В этом слое симуляция контраста недоступна.':travel<1.5?'Продвиньте иглу по разрезу. Контраст доступен в модели от 1,5 мм.':'Рассеяние от кончика с учётом костных поверхностей. Объём условный.'
  lockFlow(false)
  for(let e of document.querySelectorAll('[data-step]'))e.disabled=+e.dataset.step>0?travel>=limit:travel===0
  $('homeTip').disabled=!travel

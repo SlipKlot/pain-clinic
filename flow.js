@@ -147,10 +147,10 @@ function inkFilm(project){
 function lockFlow(b){
  running=b
  $('pauseFlow').disabled=!cloud||P.fill>=100
- $('fastInject').disabled=!b&&(!surfaceOK||blocked91(region91)||travel<1.5||exitSkin&&limit-travel<1)
+ $('fastInject').disabled=!b&&(!surfaceOK||crossing100()||blocked91(region91)||travel<1.5||exitSkin&&limit-travel<1)
  $('fastInject').textContent=b?'Пауза':cloud&&P.fill<100?'Продолжить':'Контраст'
  $('pauseFlow').textContent=b?'Пауза':P.fill>=100?'Готово':'Продолжить'
- $('inject').disabled=b||!surfaceOK||blocked91(region91)||travel<1.5||exitSkin&&limit-travel<1
+ $('inject').disabled=b||!surfaceOK||crossing100()||blocked91(region91)||travel<1.5||exitSkin&&limit-travel<1
  for(let {el} of Object.values(sliders))if(el.parentElement.id==='needle')el.disabled=b
  $('amount').disabled=b
  $('advance').disabled=b||!surfaceOK

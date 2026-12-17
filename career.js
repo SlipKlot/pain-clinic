@@ -11,6 +11,27 @@ const Career=(()=>{
  const free=()=>state.phase==='board'&&!state.trip
  const quiet=()=>free()&&unfinished()==null&&!agenda.every(done)
  const initial=()=>({run:1,cash:30000,doctor:50,clinic:50,load:20,team:[0,50,50,50,50,50,50],talent:[0,0,0],xp:0,assets:[],relics:[],past:[]})
+ // Patient records are switched after script loading. Resolve names and goals at display time.
+ function storyAt(id){
+  const i=Number(id)
+  if(i===4){
+   const n=nameOf(3)
+   return ['Два номера · '+n,'В заявлении на возврат указан рабочий телефон. В карте есть отдельная запись «'+n+' · связь только по личному номеру». Олег приостановил отправку ответа.',
+    ['Согласовать с Олегом отдельный ответ на личный номер',n+' +8 · Олег +7 · 1 000 ₽',{p3:8,t6:7,cash:-1000}],
+    ['Анна сама сверит контакт и подготовит ответ',n+' +10 · нагрузка +6',{p3:10,load:6}]]
+  }
+  if(i===5){
+   const n=nameOf(4)
+   return [n+' · Своими словами','«Моя цель — '+patients[4].goal+'. Не хочу в следующий раз опять объяснять всё сначала». Ирина предлагает обсудить формат встречи.',
+    ['С разрешения пациентки пригласить Ирину на часть встречи',n+' +9 · Ирина +5',{p4:9,t2:5}],
+    ['Подготовить личную памятку с целью пациентки',n+' +12 · нагрузка +4',{p4:12,load:4}]]
+  }
+  if(i===6){
+   const row=stories[i]
+   return [row[0],'В журнале звонков закрыта запись «'+nameOf(6)+'». '+row[1],...row.slice(2)]
+  }
+  return stories[i]
+ }
  const stories=[
  ['Редактор на линии','В районном журнале готовят материал о боли. Редактор просит пять минут до сдачи номера.',
   ['Анна проверит текст сама','Репутация врача +4 · нагрузка +5',{doctor:4,load:5}],
@@ -24,13 +45,8 @@ const Career=(()=>{
  ['Пять мнений','Артём и Павел спорят, что именно ограничивает движение пациента. Ирина кладёт на стол чистый лист. «А с какой фразы он сам начал?»',
   ['Попросить Ирину вести обсуждение','Ирина +8 · Артём +3 · Павел +3',{t2:8,t1:3,t3:3}],
   ['Лично собрать мнения в короткую записку','Врач +4 · нагрузка +5 · Павел +5',{doctor:4,load:5,t3:5}]],
- ['Два номера Игоря','Олег заметил, что в заявлении на возврат указан рабочий телефон, а Игорь просил звонить на личный. Ответ по претензии ещё не готов.',
-  ['Согласовать с Олегом отдельный ответ на личный номер','Игорь +8 · Олег +7 · 1 000 ₽',{p3:8,t6:7,cash:-1000}],
-  ['Анна сама сверит контакт и подготовит ответ','Игорь +10 · нагрузка +6',{p3:10,load:6}]],
- ['Семь минут тишины','Ася хочет сыграть семь минут стоя, но боится, что на следующем приёме опять придётся всё объяснять. Ирина предлагает обсудить формат встречи.',
-  ['С разрешения Аси пригласить Ирину на часть встречи','Ася +9 · Ирина +5',{p4:9,t2:5}],
-  ['Подготовить для Аси личную памятку с её целью','Ася +12 · нагрузка +4',{p4:12,load:4}]],
- ['Перевёрнутая «Я»','После звонка Светланы Олег принёс пробный оттиск. Анкеты и письма печатаются из одного шаблона. «Кто будет читать текст до того, как мы поставим вашу подпись?»',
+ null,null, // 4 and 5 use this shift's patients
+ ['Перевёрнутая «Я»','Олег принёс пробный оттиск. Анкеты и письма печатаются из одного шаблона. «Кто будет читать текст до того, как мы поставим вашу подпись?»',
   ['Ввести двойную сверку текстов','3 000 ₽ · клиника +4 · постоянная сверка со следующего цикла',{cash:-3000,clinic:4,t6:6}],
   ['Назначить Анну редактором','Врач +5 · нагрузка +5 · личная редактура со следующего цикла',{doctor:5,load:5}]],
  ['Пустая строка','После принятой передачи Илья нашёл в журнале старой типографии пустую строку для имени второго мастера. «А если оставлять здесь имя того, кто принял пациента?»',
@@ -39,9 +55,9 @@ const Career=(()=>{
  ]
  const talents=[['Организация','+2 мин резерва за ступень сразу и при новом цикле'],['Разговор','+3 к доверию за ступень при согласовании цели'],['Делегирование','−2 нагрузки за ступень при принятой передаче']]
  const assets=[['Комната отдыха',6000,'Перерыв снимает ещё 10 нагрузки.'],['Шаблон записи',8500,'+4 мин резерва сразу и каждый цикл.'],['Пост координатора',11000,'Одно дополнительное окно команды за цикл. Активируйте его на плане, когда освободится место.']]
- function newRun(base=initial(),order){
+ function newRun(base=initial(),order,season=base.run){
   const ids=order||[Math.floor(Math.random()*2),2+Math.floor(Math.random()*2)]
-  state.rpg={...structuredClone(base),base:structuredClone(base),ids,trust:Array(8).fill(50),once:{},entries:[],choices:{},opening:base.cash}
+  state.rpg={...structuredClone(base),season,base:structuredClone(base),ids,trust:Array(8).fill(50),once:{},entries:[],choices:{},opening:base.cash}
   const a=r()
   state.reserve[0]+=2*a.talent[0]+(a.assets.includes(1)?4:0)
   if(a.relics.includes('7.0'))state.reserve[0]+=2
@@ -68,26 +84,38 @@ const Career=(()=>{
   if(has(key))return
   r().once[key]=true;fn()
  }
+ // Rapport and resolution are separate. A friendly call cannot validate an unresolved plan.
+ function resolved(i){
+  const v=state.records[i]
+  return v.repaired||v.initial&&justified(i)
+ }
+ function recommended(i){
+  const v=state.records[i]
+  return scheduled(i)&&r().trust[i]>=70&&resolved(i)&&(!v.promised||v.kept)
+ }
  function tick(){
   if(!state.rpg)newRun()
-  let a=r()
+  const a=r()
+  a.season??=1
   for(const i of agenda){
    const v=state.records[i]
    if(!v)continue
    const member='t'+who[i]
-   if(v.consult)once('consult'+i,()=>post('Мнение коллеги · '+nameOf(i),{[member]:4}))
+   if(v.consult&&!v.accepted)once('consult'+i,()=>post('Мнение коллеги · '+nameOf(i),{[member]:4}))
    if(v.meeting?.k!=null)once('meeting'+i,()=>post('Протокол консилиума · '+nameOf(i),{[member]:5,xp:1}))
    if(v.accepted)once('pass'+i,()=>post('Передача · '+nameOf(i),{['t'+providers[i]]:6,load:-3-a.talent[2]*2}))
    if(v.done&&v.end!=null)once('visit'+i,()=>{
-    const normal=scheduled(i),reason=normal&&justified(i)
+    const normal=scheduled(i),reason=normal&&justified(i)&&v.initial
     const trust=(v.facts.length>=2?5:0)+(v.initial?4:-3)+(reason?4:0)+(normal&&v.start-arrivals[i]>60?-5:0)
-    post('Визит · '+nameOf(i),{cash:normal?4000:0,load:normal?6:12,xp:1+Number(reason),doctor:v.initial?(reason?3:1):-2,['p'+i]:trust,[member]:normal?0:5})
+    post('Визит · '+nameOf(i),{cash:normal?4000:0,load:normal?6:12,xp:1+Number(reason),doctor:v.initial?(normal?(reason?2:0):1):-2,['p'+i]:trust,[member]:normal?0:5})
    })
    if(v.follow)once('follow'+i,()=>{
     const missing=v.promised&&!v.kept,trust=v.promised?(v.kept?12:-18):0
     const change=trust+(v.repaired?7:0)+(!v.initial&&!v.repaired&&scheduled(i)?-6:0)
-    post('Контакт · '+nameOf(i),{['p'+i]:change,doctor:missing?-5:v.kept?2:0,clinic:missing?-3:v.repaired?2:0,[member]:missing?-4:v.kept?3:0})
-    if(a.trust[i]>=70)post('Личная рекомендация · '+nameOf(i),{clinic:3})
+    const sound=resolved(i)
+    post('Контакт · '+nameOf(i),{['p'+i]:change,doctor:missing?-5:v.repaired||v.kept&&sound?1:0,clinic:missing?-3:0,[member]:missing?-4:v.kept?3:0})
+    if(scheduled(i)&&!v.initial&&!v.repaired)post('Запрос второго мнения · '+nameOf(i),{clinic:-2})
+    if(recommended(i))post('Личная рекомендация · '+nameOf(i),{clinic:v.repaired?1:2})
     if(a.trust[i]<40)post('Повторное обращение в регистратуру · '+nameOf(i),{clinic:-3,load:3})
    })
   }
@@ -99,7 +127,7 @@ const Career=(()=>{
    if(extra)post('Переработка · '+extra+' × 15 мин',{cash:-extra*(a.load>=70?450:300),load:2*extra})
   })
   if(a.load>=70)once('warning',()=>log('Высокая нагрузка. В «Карьере» доступен раздел восстановления.'))
-  for(const n of available())once('story'+n,()=>log('В ординаторской · '+stories[n][0]))
+  for(const n of available())once('story'+n,()=>log('В ординаторской · '+storyAt(n)[0]))
  }
  function available(){
   const a=r(),n=agenda.filter(i=>state.records[i]?.end!=null).length
@@ -116,12 +144,12 @@ const Career=(()=>{
  function choose(i,j){
   const a=r()
   if(!safe()||!available().includes(i)||![0,1].includes(j))return
-  const [label,,effect]=stories[i][j+2]
+  const [label,,effect]=storyAt(i)[j+2]
   if(effect.cash&&a.cash+effect.cash<0)return
   a.choices[i]=j
   if(i>=6)a.relics.push(i+'.'+j)
-  post(stories[i][0]+' · '+label,effect)
-  log(stories[i][0]+' · '+label)
+  post(storyAt(i)[0]+' · '+label,effect)
+  log(storyAt(i)[0]+' · '+label)
   refresh('story')
  }
  function goal(){
@@ -195,7 +223,7 @@ const Career=(()=>{
   return '<h3>Команда</h3><p>При отношениях от 55 один коллега может взять дополнительную задачу раз за цикл. Доступно на свободном плане, если израсходовано хотя бы одно окно.</p>'+
    btn(has('cover')?'Поддержка получена':'Запросить поддержку · окно +1 / отношения −4',"Career.restore('cover')",'full',has('cover')||!quiet()||state.coverage[0]>=5||!a.team.some(v=>v>=55))+
    '<div class="duo97">'+cast.slice(1,7).map(([name,role],i)=>meter(name+' · '+role,a.team[i+1])).join('')+'</div>'+
-   '<h3>Доверие пациентов</h3><p>На доверие влияют ожидание, обсуждение цели, собранные данные и выполнение обещаний. В эпилоге от 70 возможна личная рекомендация, ниже 40 — повторное обращение в регистратуру.</p>'+
+   '<h3>Доверие пациентов</h3><p>На доверие влияют ожидание, обсуждение цели, собранные данные и выполнение обещаний. При доверии от 70 после планового приёма возможна рекомендация. Нужны обоснованный верный план или успешный пересмотр и выполнение данных обещаний. При доверии ниже 40 поступит повторное обращение в регистратуру.</p>'+
    '<div class="duo97">'+agenda.map(i=>meter(nameOf(i),a.trust[i],a.trust[i]<40)).join('')+'</div>'
  }
  function ledger(money){
@@ -212,11 +240,11 @@ const Career=(()=>{
   const a=r(),pending=available()
   return (pending.length?'':'<p>Новых разговоров пока нет. Доступные события зависят от решений и отношений с командой.</p>')+(!safe()?'<p>Ответить можно на плане, в отчёте или эпилоге.</p>':'')+
    pending.map(i=>{
-    const [title,story,...choices]=stories[i]
-    return '<div class="event97"><small>'+(i>=4?'Личная история':'Событие смены')+'</small><h2>'+title+'</h2><p>'+story+'</p>'+choices.map(([txt,note,cost],j)=>btn(txt+'<br><small>'+note+'</small>','Career.choose('+i+','+j+')','full',!safe()||a.cash+(cost.cash||0)<0)).join('')+'</div>'
+    const [title,story,...choices]=storyAt(i)
+    return '<div class="event97"><small>'+(i>=4?'Личная история':'Событие смены')+'</small><h2>'+title+'</h2><p>'+story+'</p>'+choices.map(([txt,note,cost],j)=>btn(txt+'<br><small>'+note+'</small>','Career.choose('+i+','+j+')','full',!safe()||!!cost.cash&&a.cash+cost.cash<0)).join('')+'</div>'
    }).join('')+
-   Object.entries(a.choices).map(([i,j])=>'<div class="item97">✓ '+stories[i][0]+'<p>'+stories[i][j+2][0]+'</p></div>').join('')+
-   (a.relics.length?'<h3>Наследие</h3>'+a.relics.map(id=>{const [i,j]=id.split('.');return '<p>'+stories[i][0]+' · '+stories[i][Number(j)+2][1]+'</p>'}).join(''):'')
+   Object.entries(a.choices).map(([i,j])=>'<div class="item97">✓ '+storyAt(i)[0]+'<p>'+storyAt(i)[j+2][0]+'</p></div>').join('')+
+   (a.relics.length?'<h3>Наследие</h3>'+a.relics.map(id=>{const [i,j]=id.split('.');return '<p>'+storyAt(i)[0]+' · '+storyAt(i)[Number(j)+2][1]+'</p>'}).join(''):'')
  }
  function open(tab='doctor'){
   const tabs={doctor:'Врач',team:'Люди',budget:'Клиника',story:'События',ledger:'Журнал'}
@@ -225,7 +253,7 @@ const Career=(()=>{
  }
  function outcome(i){
   const a=r(),v=state.records[i]
-  const line=v.promised&&!v.kept?'«Вы обещали позвонить. В следующий раз уточню, кто отвечает за связь».':a.trust[i]>=70?'Пациент порекомендовал клинику знакомым.':a.trust[i]<40?'В регистратуру поступило повторное обращение.':v.kept?'Контакт состоялся в согласованном формате.':'Контакт закрыт.'
+  const line=v.promised&&!v.kept?'«Вы обещали позвонить. В следующий раз уточню, кто отвечает за связь».':scheduled(i)&&!v.initial&&!v.repaired?'В регистратуру поступил запрос на второе мнение.':recommended(i)?'Клинику порекомендовали знакомым.':a.trust[i]<40?'В регистратуру поступило повторное обращение.':v.kept?'Контакт состоялся в согласованном формате.':'Контакт закрыт.'
   return '<div class="panel outcome97">'+meter('Доверие · '+nameOf(i),a.trust[i])+'<p>'+line+'</p>'+pendingLink()+'</div>'
  }
  function pendingLink(){return available().length?btn('Ординаторская · непрочитанные истории '+available().length,"Career.open('story')",'full warn'):''}
@@ -233,12 +261,12 @@ const Career=(()=>{
   const a=r(),net=a.cash-a.opening
   const title=a.load>=85?'Последний свет в окнах':a.clinic>=65?'По рекомендации':a.doctor>=65?'К Анне по записи':'Записи на полях'
   return '<article class="panel report97"><small>Карьера · цикл '+a.run+'</small><h2>'+(final?title:'Клиника к закрытию')+'</h2><p>Баланс '+cash(a.cash)+'　·　Итог цикла '+(net>0?'+':'')+cash(net)+'　·　Опыт '+a.xp+'</p><div class="duo97">'+meter('Анна',a.doctor)+meter('Клиника',a.clinic)+meter('Нагрузка',a.load,a.load>=70)+meter('Среднее доверие',Math.round(a.trust.reduce((x,y)=>x+y,0)/8))+'</div>'+pendingLink()+btn('Открыть журнал изменений',"Career.open('ledger')",'full')+
-  (final?'<p>Новый цикл повторяет восемь историй. Сохранятся навыки, отношения команды, репутация, бюджет и улучшения. Нагрузка снизится на 45. Доверие пациентов начнётся с 50.</p>'+btn('Новый цикл с карьерой →','Career.confirmNext()','primary full'):'')+
+  (final?'<p>В следующей смене — другой состав пациентов. Две смены по восемь историй чередуются. Сохранятся навыки, отношения команды, репутация, бюджет и улучшения. Нагрузка снизится на 45. Доверие пациентов начнётся с 50.</p>'+btn('Следующая смена с карьерой →','Career.confirmNext()','primary full'):'')+
   a.past.map(h=>'<p>Цикл '+h.run+' · '+cash(h.cash)+' · врач '+h.doctor+' · клиника '+h.clinic+' · нагрузка '+h.load+'</p>').join('')+'</article>'
  }
  function confirmNext(){
   if(state.phase!=='end')return
-  modal('Начать следующий цикл?', '<p>Карты пациентов и расписание начнутся заново. В истории останутся итоги пяти последних циклов.'+(available().length?' Непрочитанные события этой смены закроются.':'')+'</p>'+btn('Продолжить карьеру','Career.next()','full primary'))
+  modal('Начать следующую смену?', '<p>Вас ждут восемь пациентов другой смены. Текущие карты закроются. В истории останутся итоги пяти последних циклов.'+(available().length?' Непрочитанные события этой смены закроются.':'')+'</p>'+btn('Продолжить карьеру','Career.next()','full primary'))
  }
  function next(){
   if(state.phase!=='end'||!agenda.every(i=>state.records[i]?.follow))return
@@ -246,8 +274,8 @@ const Career=(()=>{
   for(const k in b)b[k]=structuredClone(a[k])
   b.past=[{run:b.run,cash:b.cash,doctor:b.doctor,clinic:b.clinic,load:b.load},...b.past].slice(0,5)
   b.run++;b.load=Math.max(0,b.load-45)
-  newDay(b);render()
+  newDay(b,undefined,(a.season||1)+1);render()
  }
- function restart(){const a=r();newDay(a.base,a.ids);render()}
+ function restart(){const a=r();newDay(a.base,a.ids,a.season||1);render()}
  return {newRun,tick,rail,open,goal,goalCard,report,outcome,choose,improve,buy,restore,restart,next,confirmNext,available}
 })()

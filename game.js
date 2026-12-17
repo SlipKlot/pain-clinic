@@ -17,7 +17,7 @@ function popup(title,body,tag='Клиника боли'){D.className='';D.innerH
 function toast(v){message=v;let el=$('toast');if(el)el.remove();G.querySelector('.stage').insertAdjacentHTML('beforeend','<span id="toast">'+v+'</span>');setTimeout(()=>{if(message===v)$('toast')?.remove()},3100)}
 function launchScreen(){
 if(s?.tour)s=null;D.close();scene='title';let stored=load()
-G.innerHTML='<div class="stage start"><div class="frame"><img src="art/1.webp"></div><div class="mast"><small>POCUS MOSCOW GAMES</small><h1>КЛИНИКА<br>БОЛИ</h1><p>У каждого обещания есть цена</p><div class="fine">МОСКВА &nbsp; / &nbsp; НОЯБРЬ 2032</div>'+PC96.bar(true)+((s||stored)?btn('Продолжить · '+times[(s||stored).step]+icon('arrow'),'resume()','active'):'')+btn('Одна смена · 8 пациентов　/　RPG','startShift()','active')+btn('Глава 02 · Чужая подпись','casesPage()')+btn('Глава 01 · Новая смена '+icon('play'),'begin()',(s||stored)?'':'active')+btn('Практикум · полный случай','arm(true)')+btn('Рентген-операционная · 3D','arm()')+btn('Свободная прогулка','tour()')+'<div class="fine">Учебная игра для врачей. Вымышленные случаи. Не руководство по лечению.</div></div></div>'
+G.innerHTML='<div class="stage start"><div class="frame"><img src="art/1.webp"></div><div class="mast"><small>POCUS MOSCOW GAMES　/　1.0</small><h1>КЛИНИКА<br>БОЛИ</h1><p>У каждого обещания есть цена</p><div class="fine">МОСКВА &nbsp; / &nbsp; НОЯБРЬ 2032</div>'+PC96.bar(true)+((s||stored)?btn('Продолжить · '+times[(s||stored).step]+icon('arrow'),'resume()','active'):'')+btn('Карьера · 2 смены　/　RPG','startShift()','active')+btn('Глава 02 · Чужая подпись','casesPage()')+btn('Глава 01 · Новая смена '+icon('play'),'begin()',(s||stored)?'':'active')+btn('Практикум · полный случай','arm(true)')+btn('Рентген-операционная · 3D','arm()')+btn('Свободная прогулка','tour()')+'<div class="fine">Учебная игра для врачей. Вымышленные случаи. Не руководство по лечению.</div></div></div>'
 }
 function help(){PC96.open()}
 function begin(){if(s||load())return popup('Начать заново?','Новая смена заменит текущее сохранение.'+btn('Да, начать новую смену','start()')+btn('Вернуться','D.close()'));start()}
@@ -97,7 +97,7 @@ if(!s.learn.includes(i)){s.learn.push(i);s.log.push(now()+' · Практику�
 popup('Задание выполнено','<p>'+text+'</p><p class="green">Завершено · '+s.learn.length+' из 5</p>'+btn('В учебную комнату','academy()')+btn('На план клиники','map()'),'Практикум · '+rooms[i])}
 function again(text){popup('Попробуйте ещё раз',text+btn('Вернуться к заданию','D.close()'),'Комментарий наставника')}
 D.addEventListener('close',()=>{if(!D.open&&D.querySelector('iframe'))D.replaceChildren()})
-function arm(full=false){D.className='wide';D.innerHTML='<div class="row"><small>PAIN CLINIC · С-дуга</small><button onclick="D.close()">Закрыть ×</button></div><iframe title="Поворот и наклон С-дуги" allow="fullscreen"></iframe>';let frame=D.querySelector('iframe');if(window.embeddedArm)frame.srcdoc=window.embeddedArm;else frame.src='arm.html?v=096'+(full===true?'&practice=choose':'');D.showModal()}
+function arm(full=false){D.className='wide';D.innerHTML='<div class="row"><small>PAIN CLINIC · С-дуга</small><button onclick="D.close()">Закрыть ×</button></div><iframe title="Поворот и наклон С-дуги" allow="fullscreen"></iframe>';let frame=D.querySelector('iframe');if(window.embeddedArm)frame.srcdoc=window.embeddedArm;else frame.src='arm.html?v=100'+(full===true?'&practice=choose':'');D.showModal()}
 window.addEventListener('message',e=>{
  const f=D.querySelector('iframe')
  if(!D.open||!f||e.source!==f.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin))return
@@ -123,5 +123,5 @@ document.addEventListener('keydown',e=>{if(document.querySelector("dialog[open]"
 matchMedia('(max-aspect-ratio:5/4)').addEventListener('change',()=>{if(scene==='title')return;if(scene==='map')return map();if(scene==='end')return end();let a=G.querySelector('.frame');if(a)a.outerHTML=art(scene)})
 launchScreen()
 
-function startShift(){location.href='shift.html?v=097'}
-function casesPage(){location.href='cases.html?v=096'}
+function startShift(){location.href='shift.html?v=100'}
+function casesPage(){location.href='cases.html?v=100'}

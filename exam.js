@@ -76,22 +76,22 @@ function save93(){
 function grade93(e){
  const tip=point(),distance=tip.distanceTo(e.goal),angle=shaft().angleTo(e.axis)/rad
  const zone=region92(e.i)
- const hit=!!(surfaceOK&&travel>0&&travel<limit&&distance<=5&&region91===zone&&tissueGrid(tip,1,1,[e.mesh])[0]&&(e.i!==4||tip.x*side>0))
+ const hit=!!(!crossing100()&&surfaceOK&&travel>0&&travel<limit&&distance<=5&&region91===zone&&tissueGrid(tip,1,1,[e.mesh])[0]&&(e.i!==4||tip.x*side>0))
  const same=f=>f.tip.distanceTo(tip)<.05&&f.entry.distanceTo(entry)<.05
  const frames=e.shots.filter(same)
  // Opposite views are collinear and are not an independent depth check.
- const pair=frames.some(a=>frames.some(b=>Math.abs(a.axis.dot(b.axis))<=Math.cos(30*rad)+1e-8))
+ const pair=frames.some(f=>Math.abs(f.axis.z)>.996)&&frames.some(f=>Math.abs(f.axis.x)>.996)
  const trace=!!(cloud&&deposit&&deposit.distanceTo(tip)<.05&&P.fill===100)
  let pattern=false
  if(trace&&hit){
   const h=distribution92(),n=cloud.birth.length
   pattern=h[zone]>=.15*n&&(e.i>=4||h[4]>=.01*n)&&!h[1]&&!h[2]&&!h[5]
  }
- const tipNote=!travel?'Игла не введена.':travel===limit?'Достигнут предел хода модели.':region91!==zone?'Слой у кончика — '+regionNames[region91]+'. Ожидался слой «'+regionNames[zone]+'».':'Проверьте выбранный уровень, сторону и расхождение кончиков на обеих проекциях.'
+ const tipNote=crossing100()?'Пересечение по ходу иглы · '+obstacle100.name:!travel?'Игла не введена.':travel===limit?'Достигнут предел хода модели.':region91!==zone?'Слой у кончика — '+regionNames[region91]+'. Ожидался слой «'+regionNames[zone]+'».':'Проверьте выбранный уровень, сторону и расхождение кончиков на обеих проекциях.'
  const rows=[
  [40,hit,'Кончик',hit?'В заданной области модели.':tipNote],
  [10,travel>0&&angle<=10&&entry.distanceTo(e.start)<=12,'Траектория','Разница направлений '+mm92(angle)+'°, точек входа '+mm92(entry.distanceTo(e.start))+' мм.'],
- [25,pair,'Проекции',pair?'Два независимых ракурса.':frames.length<2?'Недостаточно кадров с конечным положением иглы.':'Сохранённые направления близки или противоположны.'],
+ [25,pair,'Проекции',pair?'Прямая и боковая проекции фантома.':frames.length<2?'Недостаточно кадров с конечным положением иглы.':'Нужны прямая и боковая проекции одной позиции. Используйте кнопки над снимком.'],
  [25,pattern,'Контраст',!trace?'Нет завершённой фазы с источником у текущего кончика.':!hit?'Источник вне зачётной области.':pattern?'След соответствует учебному распределению.':'След отличается от примера урока.']
  ]
  const score=rows.reduce((n,[w,ok])=>n+(ok?w:0),0)
@@ -156,7 +156,7 @@ function result93(e,g,count,best,saved){
  }
  if(strip.childElementCount)d.append(strip)
  if(e.practice)review95(e,d)
- else d.insertAdjacentHTML('beforeend','<details><summary>Как рассчитан балл</summary><p>Для зачёта нужны совпадение с заданным объёмом в пределах 5 мм от точки урока, две проекции одной позиции с разницей осей от 30° до 150° и завершённое модельное распределение. За сходство входа в пределах 12 мм и оси в пределах 10° начисляются дополнительные 10 баллов. Это игровые допуски для данного фантома.</p></details><p>Оценка воспроизведения урока. Сосудистый и интратекальный компоненты не моделируются. Клиническая безопасность не оценивается.</p>')
+ else d.insertAdjacentHTML('beforeend','<details><summary>Как рассчитан балл</summary><p>Для зачёта нужны совпадение с заданным объёмом в пределах 5 мм от точки урока, прямая и боковая проекции одной позиции (допуск модели около 5°) и завершённое модельное распределение. За сходство входа в пределах 12 мм и оси в пределах 10° начисляются дополнительные 10 баллов. Это игровые допуски для данного фантома.</p></details><p>Оценка воспроизведения урока. Сосудистый и интратекальный компоненты не моделируются. Клиническая безопасность не оценивается.</p>')
  $('pass93').hidden=!g.pass||parent===window
  $('result93').showModal();$('result93').scrollTop=0
 }

@@ -67,12 +67,17 @@ function tissueGrid(src,n,step,meshes=volumes){
 }
 const regionNames=['вне выделенных областей','диск','корешок','область капсулы','эпидуральная область','дуральный мешок','около корешка']
 const blocked91=v=>v===1||v===2||v===5
+// Cache the first protected mesh intersection while the needle axis is fixed.
+const protected100=volumes.filter(m=>blocked91(palette[m.tag][3])).map(m=>({...m,name:regionNames[palette[m.tag][3]]+' · '+m.name}))
+let obstacle100
+const crossing100=()=>obstacle100&&travel>=obstacle100.d
 let region91=0,ghost91=false,anatomy91=false
 function probe91(){
  region91=surfaceOK&&travel?tissueGrid(point(),1,1)[0]:0
  $('probe').textContent=travel?'Слой у кончика · '+regionNames[region91]:'Исходное положение · кожа'
  $('probe').classList.toggle('caution',blocked91(region91))
- if(blocked91(region91))$('probe').textContent+=' · перенос не моделируется'
+ if(crossing100()){$('probe').classList.add('caution');$('probe').textContent='Пересечение по ходу иглы · '+obstacle100.name}
+ else if(blocked91(region91))$('probe').textContent+=' · перенос не моделируется'
 }
 function addTissue91(room,bone){
  const layers=[]

@@ -8,7 +8,7 @@ try{state=JSON.parse(localStorage.getItem(key))||blank()}catch{stored=false}
 const p=()=>patients[state.id],rec=()=>state.records[state.id],list=()=>inShift?agenda:rota[state.day],done=i=>state.records[i]?.done
 function keep(){try{localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function btn(t,f,cl='',locked=false){return '<button '+(locked?'disabled':'')+' class="'+cl+'" onclick="'+f+'">'+t+'</button>'}
-const face=(i,c='')=>'<div class="face '+c+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100+'%" role="img" aria-label="'+patients[i].name+'"></div>'
+const face=(i,c='')=>patients[6].epilogue?playbill(i,c):'<div class="face '+c+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100+'%" role="img" aria-label="'+patients[i].name+'"></div>'
 function modal(t,html,cl=''){pop.className=cl;pop.innerHTML='<div class="flex"><h2>'+t+'</h2>'+btn('Закрыть ×','pop.close()','quiet')+'</div>'+html;if(!pop.open)pop.showModal();pop.scrollTop=0}
 pop.onclose=()=>{if(!pop.open)pop.replaceChildren()}
 function story(i){
@@ -18,7 +18,7 @@ function story(i){
 function how(){PC96.open()}
 function askReset(){if(inShift)return restartShift();modal('Сбросить «Чужую подпись»?','<p>История этой главы будет заменена. Первая смена сохранится.</p>'+btn('Сбросить главу','state=blank();render()','warn'))}
 const source={ng193:'https://www.nice.org.uk/guidance/ng193',ng65:'https://www.nice.org.uk/guidance/ng65',ng127:'https://www.nice.org.uk/guidance/ng127',cg147:'https://www.nice.org.uk/guidance/cg147',cg150:'https://www.nice.org.uk/guidance/cg150',rcuk:'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines'}
-function sources(i){const k=patients[i].source;return '<a target="_blank" rel="noopener" href="'+source[k]+'">'+(k==='rcuk'?'RCUK · BLS 2025':'NICE · '+k.toUpperCase())+' ↗</a>'+({2:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/ng226">NICE NG226 ↗</a>',4:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/cg185">NICE CG185 ↗</a>',6:' · <a target="_blank" rel="noopener" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines">RCUK · особые обстоятельства ↗</a>',7:' · <a target="_blank" rel="noopener" href="https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-2-medication-overuse-headache-moh/8-2-2-triptan-overuse-headache/">МКГБ-3 ↗</a>'}[i]||'')}
+function sources(i){if(patients[i].ref){const [n,u]=patients[i].ref;return '<a target="_blank" rel="noopener" href="'+u+'">'+n+' ↗</a>'}const k=patients[i].source;return '<a target="_blank" rel="noopener" href="'+source[k]+'">'+(k==='rcuk'?'RCUK · BLS 2025':'NICE · '+k.toUpperCase())+' ↗</a>'+(patients[6].epilogue?'':{2:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/ng226">NICE NG226 ↗</a>',4:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/cg185">NICE CG185 ↗</a>',6:' · <a target="_blank" rel="noopener" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines">RCUK · особые обстоятельства ↗</a>',7:' · <a target="_blank" rel="noopener" href="https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-2-medication-overuse-headache-moh/8-2-2-triptan-overuse-headache/">МКГБ-3 ↗</a>'}[i]||'')}
 function phase(v){state.phase=v;render()}
 function ledger(){
  let body=all.filter(i=>state.records[i]).map(i=>{
@@ -86,13 +86,13 @@ function decide(n){
 }
 function promise(){
  let d=state.day,used=list().filter(i=>state.records[i]?.owner==='Анна · перезвонить').length>=(inShift?2:1)
- return '<div class="layout case">'+portrait(state.id)+'<article class="panel"><small>Личное обещание</small><h2>Кто выйдет на связь?</h2><p>Цель пациента — '+p().goal+'.</p><div class="fact">'+p().choices[rec().answer]+'</div>'+(state.id===3?'<p class="strip">Игорь согласовал только личный номер. Олег ведёт переписку по претензии. Медицинский план обсуждает врач.</p>':state.id===4?'<p class="strip">Ася выбирает, кто может с ней связаться. Обсуждение с коллегой до согласия обезличено.</p>':'')+'<p>В расписании '+(inShift?'два окна для личных звонков.':'есть одно окно для личного звонка.')+' Для передачи коллеге нужен свободный ресурс команды.</p>'+btn('Позвоню лично · '+(used?'окно занято':'есть окно'),'commitPlan(0)','full',!!used)+btn('С согласия пациента передать звонок коллеге · 1 консультация','commitPlan(1)','full',!state.coverage[d])+btn('Дать контакт клиники без обещания звонка','commitPlan(2)','full')+btn('Пересмотреть план',"phase('plan')",'quiet')+'</article>'+ribbon()+'</div>'
+ return '<div class="layout case">'+portrait(state.id)+'<article class="panel"><small>Личное обещание</small><h2>Кто выйдет на связь?</h2><p>Цель пациента — '+p().goal+'.</p><div class="fact">'+p().choices[rec().answer]+'</div>'+(state.id===3?'<p class="strip">Для связи согласован только личный номер. Олег ведёт переписку по претензии. Медицинский план обсуждает врач.</p>':state.id===4?'<p class="strip">Пациентка выбирает, кто может с ней связаться. Обсуждение с коллегой до согласия обезличено.</p>':'')+'<p>В расписании '+(inShift?'два окна для личных звонков.':'есть одно окно для личного звонка.')+' Для передачи коллеге нужен свободный ресурс команды.</p>'+btn('Позвоню лично · '+(used?'окно занято':'есть окно'),'commitPlan(0)','full',!!used)+btn('С согласия пациента передать звонок коллеге · 1 консультация','commitPlan(1)','full',!state.coverage[d])+btn('Дать контакт клиники без обещания звонка','commitPlan(2)','full')+btn('Пересмотреть план',"phase('plan')",'quiet')+'</article>'+ribbon()+'</div>'
 }
 function commitPlan(k){
  let r=rec()
  if(k===1)state.coverage[state.day]--
- if(state.id===2&&!r.initial)r.note='Врач и Лена сразу оценили состояние Лидии и обеспечили приватность. Разговор о дальнейшей помощи предстоит исправить.'
- if(state.id===3)r.note='Медицинская связь — только по личному номеру, согласованному с Игорем.'
+ if(state.id===2&&!r.initial)r.note='Врач и Лена сразу оценили состояние пациентки и обеспечили приватность. Разговор о дальнейшей помощи предстоит исправить.'
+ if(state.id===3)r.note='Медицинская связь — только по личному номеру, согласованному с пациентом.'
  r.owner=['Анна · перезвонить',(state.id===3?'Дежурный врач':p().colleague)+' · связаться','Пациент свяжется сам'][k];r.promised=k!==2;r.done=true
  if(p().sms&&!state.audit&&r.facts.includes(p().smsFact??2))r.sms=true
  historyBack()
@@ -114,7 +114,7 @@ function trace(n){
  phase('auditEnd')
 }
 function compare(){
- return '<article class="panel"><small>Служебная проверка</small><h1>Кто дал обещание?</h1><div class="cards">'+clues().map(i=>'<div class="receipt"><em>'+patients[i].name+'</em>'+message(i)+'</div>').join('')+'</div><h3>Как проверить причину?</h3>'+options(['Запросить объяснения у лечащих врачей по каждой подписи.','Проверить, откуда шаблон гарантии берёт фразу. Остановить рассылку и связаться с получателями.','Проверить вручную только жалобу Игоря.'],'trace',0)+'</article>'
+ return '<article class="panel"><small>Служебная проверка</small><h1>Кто дал обещание?</h1><div class="cards">'+clues().map(i=>'<div class="receipt"><em>'+patients[i].name+'</em>'+message(i)+'</div>').join('')+'</div><h3>Как проверить причину?</h3>'+options(['Запросить объяснения у лечащих врачей по каждой подписи.','Проверить, откуда шаблон гарантии берёт фразу. Остановить рассылку и связаться с получателями.','Проверить вручную только одну жалобу.'],'trace',0)+'</article>'
 }
 const emergency=[
  ['Нет нормального дыхания','В палате после введения препарата появились осиплость, свистящее дыхание и резкое падение давления. При подозрении на анафилаксию ещё до остановки кровообращения команда вызвала скорую помощь и ввела адреналин внутримышечно. Сейчас Светлана не реагирует, редкие судорожные вдохи, пульса нет.',
@@ -189,7 +189,7 @@ function detail(i){
 }
 function end(){
  let regular=all.filter(i=>!patients[i].resus),arr=regular.map(i=>state.records[i]),first=arr.filter(r=>r.initial).length,repaired=arr.filter(r=>r.repaired).length,promises=arr.filter(r=>r.promised),kept=promises.filter(r=>r.kept).length,assists=state.urgent.filter(a=>a.k!==0).length
- return '<div class="layout"><article class="panel"><small>Итоги главы · решение за решением</small><h1>'+(first===7?'Вторая строка':repaired?'Право передумать':'Открытые вопросы')+'</h1><p>'+ (state.audit==='early'?'Вы обнаружили подмену до конца смены. Команда успела остановить рассылку и предупредить пациентов.':'Ошибка шаблона обнаружена с опозданием. Олег и Анна задержались, чтобы обзвонить получателей.')+'</p><p>Светлана вернулась в мастерскую. Утром в клинике появился конверт. В нём — латунная литера «Я» и записка «Подписывайте ею только то, что в ваших силах».</p>'+all.map(i=>'<details class="report"><summary>'+patients[i].name+' · '+patients[i].title+'</summary>'+summary(i)+'</details>').join('')+'</article><aside class="receipt"><em>Лист разбора</em><h2>Две смены</h2>Первичный план по сценарию · '+first+' / 7<hr>Выбор ключевых фактов · '+regular.filter(i=>!patients[i].urgent&&justified(i)).length+' / 6<hr>Пересмотрено · '+(first===7?'не требовалось':repaired+' / '+(7-first))+'<hr>Выполнено обещаний · '+(promises.length?kept+' / '+promises.length:'обещаний не было')+'<hr>СЛР · пациентка спасена<br>Подстраховка команды · '+assists+' / 3<hr>Результаты относятся к сценарию игры. Оценки квалификации нет.'+btn('Пройти заново','askReset()','full')+'</aside></div>'
+ return '<div class="layout"><article class="panel"><small>Итоги главы · решение за решением</small><h1>'+(first===7?'Вторая строка':repaired?'Право передумать':'Открытые вопросы')+'</h1><p>'+ (state.audit==='early'?'Вы обнаружили подмену до конца смены. Команда успела остановить рассылку и предупредить пациентов.':'Ошибка шаблона обнаружена с опозданием. Олег и Анна задержались, чтобы обзвонить получателей.')+'</p><p>'+(patients[6].epilogue||'Светлана вернулась в мастерскую. Утром в клинике появился конверт. В нём — латунная литера «Я» и записка «Подписывайте ею только то, что в ваших силах».')+'</p>'+all.map(i=>'<details class="report"><summary>'+patients[i].name+' · '+patients[i].title+'</summary>'+summary(i)+'</details>').join('')+'</article><aside class="receipt"><em>Лист разбора</em><h2>Две смены</h2>Первичный план по сценарию · '+first+' / 7<hr>Выбор ключевых фактов · '+regular.filter(i=>!patients[i].urgent&&justified(i)).length+' / 6<hr>Пересмотрено · '+(first===7?'не требовалось':repaired+' / '+(7-first))+'<hr>Выполнено обещаний · '+(promises.length?kept+' / '+promises.length:'обещаний не было')+'<hr>СЛР · пациентка спасена<br>Подстраховка команды · '+assists+' / 3<hr>Результаты относятся к сценарию игры. Оценки квалификации нет.'+btn('Пройти заново','askReset()','full')+'</aside></div>'
 }
 function body(){
  switch(state.phase){
@@ -199,7 +199,7 @@ function body(){
  case 'promise':return promise()
  case 'evidence':return evidenceView()
  case 'code':return codeScene()
- case 'codeEnd':return '<article class="panel intro"><small>Передача завершена</small><h1>Светлана жива</h1><p>Бригада приняла пациентку. В этой учебной сцене благоприятный исход задан заранее. Разбираем действия, а не вероятность выживания.</p>'+codeReview()+btn('К очереди','historyBack()','primary full')+'</article>'
+ case 'codeEnd':return '<article class="panel intro"><small>Передача завершена</small><h1>'+patients[6].name+' · кровообращение восстановлено</h1><p>Бригада приняла пациентку. В этой учебной сцене благоприятный исход задан заранее. Разбираем действия, а не вероятность выживания.</p>'+codeReview()+btn('К очереди','historyBack()','primary full')+'</article>'
  case 'rescue':return rescue()
  case 'feedback':return '<article class="panel intro"><h1>Передача принята</h1><p>'+p().why+'</p><p>'+rec().note+'</p>'+btn('Возобновить приём','historyBack()','primary')+'</article>'
  case 'audit':return compare()
@@ -225,7 +225,7 @@ function library(){
 }
 function drill(n=0,answers=[]){
  let row=emergency[n],value=JSON.stringify(answers)
- if(n===3)return modal('Светлана спасена','<p>Смоделировано восстановление кровообращения и передача бригаде. В кампании результат тренировки не учитывается.</p>'+answers.map((k,i)=>'<div class="report"><em>'+(k?'Вмешался коллега':'Решение принято')+'</em><p>'+emergency[i][2][k]+'</p>'+(k?'<p>'+emergency[i][3]+'</p>':'')+emergency[i][4]+'</div>').join('')+btn('Ещё раз','drill()','full'))
+ if(n===3)return modal(patients[6].name+' · кровообращение восстановлено','<p>Смоделировано восстановление кровообращения и передача бригаде. В кампании результат тренировки не учитывается.</p>'+answers.map((k,i)=>'<div class="report"><em>'+(k?'Вмешался коллега':'Решение принято')+'</em><p>'+emergency[i][2][k]+'</p>'+(k?'<p>'+emergency[i][3]+'</p>':'')+emergency[i][4]+'</div>').join('')+btn('Ещё раз','drill()','full'))
  modal('Тренировка СЛР · '+(n+1)+' / 3','<em>'+row[0]+'</em>'+(n&&answers[n-1]?'<div class="fact">'+emergency[n-1][3]+'</div>':'')+'<p>'+row[1]+'</p>'+row[2].map((_,i)=>{let k=(i+n+1)%3;return btn(row[2][k],'drill('+(n+1)+','+value+'.concat('+k+'))','full')}).join(''))
 }
 function evidence(i){

@@ -1,10 +1,10 @@
 <!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAIN CLINIC • Рентген-операционная</title>
 <link rel="stylesheet" href="lab.css?v=095">
-<link rel="stylesheet" href="contrast.css?v=095"><header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.6</span><button id="mode96" onclick="PC96.open()">Режим</button><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
+<link rel="stylesheet" href="contrast.css?v=095"><header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 1.0</span><button id="mode96" onclick="PC96.open()">Режим</button><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
 <main>
 <div class="school"><button class="primary" id="open95">Практикум · полный случай</button><strong>Уроки С-дуги</strong><select id="lesson" aria-label="Выбор урока"><option value="">Свободный режим</option></select><button id="switchSide" hidden>Справа</button><button id="exitLesson" hidden>К свободному режиму</button><button class="primary" id="examOpen">Экзамен · игла</button><button id="studio94">Серии контраста</button><button class="primary" id="test94">Экзамен · контраст</button></div>
 <section hidden id="ticket"><h2><span id="stage95">Экзамен</span> <span id="examName"></span><button id="leaveExam">Выйти</button></h2>
-<div id="brief95" hidden></div><p id="brief93">Воспроизведите учебную позицию. Сохраните две разные проекции с неизменным положением иглы и завершите контрастирование. Баллы относятся только к цифровому фантому.</p></section>
+<div id="brief95" hidden></div><p id="brief93">Воспроизведите учебную позицию. Сохраните прямую и боковую проекции с неизменным положением иглы и завершите контрастирование. Баллы относятся только к цифровому фантому.</p></section>
 <div class="modes"><button>01 &nbsp; Трансфораминальная блокада</button><button>02 &nbsp; Фасеточный сустав</button><button>03 &nbsp; Крестцово-подвздошный сустав</button></div>
 <div class="grid">
 <section><h2>Операционная <em>3D</em></h2>
@@ -44,13 +44,13 @@
 <button hidden id="finish">Завершить практикум</button></section></div>
 <footer>POCUS MOSCOW GAMES &nbsp; / &nbsp; Учебная симуляция. Геометрия и контраст условны. Для клинической навигации не предназначена.</footer></main>
 <dialog><h2>О тренажёре <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
-<p>В «Сериях контраста» представлены отдельные учебные сценарии. Они не зависят от вашей иглы. Вычитание скрывает фон модели. Нажмите на проекцию для увеличения.</p><p>В уроке выберите процедуру и сторону. Используйте «Показать» или двигайте ползунок этапа. Последовательно сверьте позиции и изучите ранний и поздний кадры. Указаны координаты виртуального аппарата и условные фазы фантома. Зачёт относится только к прохождению урока. Нет детекции сосудистого компонента, интратекального распространения и дефектов капсулы.</p><p>Рентгенограмма синтезируется по трёхмерным поверхностям костей. Видимая плотность зависит от толщины и взаимного наложения. Это не КТ и не снимок пациента.</p>
+<p><b>Границы модели · 1.0</b> Зачёт проверяет воспроизведение задания на одном фантоме. Пара «Прямая» и «Боковая» задана для игры. В клинике выбор проекций зависит от доступа и анатомии, при поясничном интерламинарном доступе для контроля глубины также применяют контралатеральную косую проекцию. Числа в игре нельзя переносить на пациента. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002863/" target="_blank" rel="noopener">IPSIS 2025 ↗</a></p><p>В «Сериях контраста» представлены отдельные учебные сценарии. Они не зависят от вашей иглы. Вычитание скрывает фон модели. Нажмите на проекцию для увеличения.</p><p>В уроке выберите процедуру и сторону. Используйте «Показать» или двигайте ползунок этапа. Последовательно сверьте позиции и изучите ранний и поздний кадры. Указаны координаты виртуального аппарата и условные фазы фантома. Зачёт относится только к прохождению урока. Нет детекции сосудистого компонента, интратекального распространения и дефектов капсулы.</p><p>Рентгенограмма синтезируется по трёхмерным поверхностям костей. Видимая плотность зависит от толщины и взаимного наложения. Это не КТ и не снимок пациента.</p>
 <p>В режиме «Точка входа» перетащите маркер на прямой проекции или используйте ползунки в разделе «Игла». Изменение точки или наклона сбрасывает глубину. Глубина отсчитывается от поверхности модели вдоль оси иглы. W продвигает её на 1 мм, S отводит на 1 мм, Shift меняет шаг на 5 мм. Жёлтое кольцо отмечает кончик. В «Боковой» проекции движение заметнее.</p>
 <p>Разрез построен вдоль оси иглы. Это сечение сеток, а не вторая флюорограмма. В режиме «Точный ход» движение пальца замедлено в 10 раз. При глубине менее 1,5 мм запуск контраста ограничен разрешением сетки.</p><p>При первом пересечении с поверхностью кости движение останавливается. Отсутствие пересечения относится только к видимым костным моделям в пределах виртуальной длины иглы. Контакт не означает достижения клинической цели.</p>
-<p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Диски и сетка конского хвоста взяты из Z-Anatomy. Толщина корешков L3–L5 и окружающие зоны, дуральный мешок, границы эпидуральной области и суставные капсулы реконструированы приближённо. Сосудистый и интратекальный перенос не моделируются. Капсулы показаны как объёмы вокруг суставных поверхностей. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
+<p>Корешки показаны упрощённо. Варианты строения ганглиев и сосудистая сеть не воспроизводятся. Модель блокирует новую подачу контраста при пересечении диска, корешка или дурального мешка. Свободное рассеяние не предсказывает попадание в сосуд или интратекальное пространство. Такие примеры воспроизводятся отдельно в «Сериях контраста».</p><p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Диски и сетка конского хвоста взяты из Z-Anatomy. Толщина корешков L3–L5 и окружающие зоны, дуральный мешок, границы эпидуральной области и суставные капсулы реконструированы приближённо. Сосудистый и интратекальный перенос не моделируются. Капсулы показаны как объёмы вокруг суставных поверхностей. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
 <p>Модели костей адаптированы из Z-Anatomy, Gauthier Kervyn &amp; Marcin Zielinski, на основе BodyParts3D © The Database Center for Life Science. Конвертация ArianArsenal/anatomy-explorer. Адаптация сеток и системы координат · CC BY-SA 4.0. Визуализация · Three.js, MIT.</p>
 </dialog>
-<link rel="stylesheet" href="assist.css?v=096"><script src="assist.js?v=096"></script>
+<link rel="stylesheet" href="assist.css?v=096"><script src="assist.js?v=100"></script>
 <script src="three.min.js"></script><script src="bones.js"></script><script src="body.js"></script><dialog id="two91"><h2>Одна фаза · два ракурса <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
 <div class="pair91"><div><small>Прямая · 0°</small><canvas width="580" height="580" id="front91"></canvas></div><div><small>Боковая · 90°</small><canvas width="580" height="580" id="side91"></canvas></div></div>
 <p id="phase91"></p><p>Рассчитано на одном фантоме. Масштаб зависит от расстояния до виртуального детектора. Форма тени не подтверждает положение иглы.</p></dialog>
@@ -63,14 +63,14 @@
 <em id="reviewName"></em><div class="trio92"><div>Начало · прямая<canvas width="580" height="580" id="early92"></canvas></div><div>Поздняя · прямая<canvas width="580" height="580" id="late92"></canvas></div><div>Поздняя · боковая<canvas width="580" height="580" id="side92"></canvas></div></div>
 <div id="answers92"></div><details><summary>Объяснение и ограничения</summary><p id="pattern92"></p><p>Условные фазы и распределение на фантоме. Внутрисосудистый и интратекальный компоненты не воспроизводятся.</p>
 <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002863/">IPSIS · 2025 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/">Рентгенограммы · рис. 2–6 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5406725/">S1 · рис. 2 ↗</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/10512224/">КПС ↗</a></details></dialog>
-<script src="tissue.js?v=095"></script><script src="lab.js?v=095"></script><script src="depth.js?v=095"></script><script src="flow.js?v=095"></script><script src="anatomy.js?v=095"></script><script src="lessons.js?v=095"></script><dialog id="choose93"><h2>Экзамен · С-дуга <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
+<script src="tissue.js?v=095"></script><script src="lab.js?v=100"></script><script src="depth.js?v=095"></script><script src="flow.js?v=100"></script><script src="anatomy.js?v=100"></script><script src="lessons.js?v=095"></script><dialog id="choose93"><h2>Экзамен · С-дуга <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
 <p>Выберите задание. Атлас, разрез и подсказки будут скрыты. Разбор откроется после сдачи.</p>
 <label for="case93">Процедура</label><select id="case93"></select>
 <label for="side93">Сторона</label><select id="side93"><option value="-1">Справа</option><option value="1">Слева</option></select><p id="best93"></p>
 <div class="row"><button id="random93">Случайный билет</button><button class="primary" id="begin93">Начать экзамен</button></div></dialog>
 <dialog id="result93" aria-label="Разбор экзамена"><h2>Разбор <em id="grade93"></em></h2><div id="details93"></div>
 <div class="row"><button id="again93" class="primary">Новая попытка</button><button id="learn93">Посмотреть урок</button><button id="exit93">Выйти</button></div><button hidden id="pass93">Завершить практикум</button></dialog>
-<script src="exam.js?v=095"></script><dialog id="cine94" aria-label="Распознавание контраста">
+<script src="exam.js?v=100"></script><dialog id="cine94" aria-label="Распознавание контраста">
  <h2><span>Серии контрастирования</span><em id="serial94"></em><button id="quit94">Закрыть ×</button></h2>
  <div id="dashboard94"></div>
  <div id="reading94">
@@ -84,10 +84,10 @@
  </div>
  <p class="warning94">Синтетические проекции одного фантома. Фазы условны. Серии заданы сценарием и не определяют положение иглы у пациента.</p>
 </dialog>
-<script src="contrast.js?v=095"></script>
+<script src="contrast.js?v=100"></script>
 <dialog id="choose95" aria-label="Клинический практикум">
 <h2>Клинический практикум <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
-<p>Сохраните две проекции одной позиции. Затем изучите синхронную серию и примите решение с учётом слов пациента и сообщения команды.</p>
+<p>Сохраните прямую и боковую проекции одной позиции. Затем изучите синхронную серию и примите решение с учётом слов пациента и сообщения команды.</p>
 <label for="case95">Задание</label><select id="case95"></select>
 <label for="side95">Сторона</label><select id="side95"><option value="-1">Справа</option><option value="1">Слева</option></select>
 <div class="paper"><b id="name95"></b><div id="story95"></div></div>
@@ -96,5 +96,5 @@
 <p>Сценарии вымышлены. Частота событий не отражает клинический риск. <span class="instruction96">В режиме с подсказкой можно пройти разбор без зачёта за технику.</span></p>
 </dialog>
 <link rel="stylesheet" href="practice.css?v=095">
-<script src="practice.js?v=096"></script>
+<script src="practice.js?v=100"></script>
 <script>setup91();boot09();setup92();setup93();setup94();setup95()</script></html>

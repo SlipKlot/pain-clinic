@@ -3,10 +3,10 @@
 // live needle controls, including the placement exam and the shift score.
 const scenarios94=[
  ['Сосудистое','Тонкая извилистая тень быстро уходит от источника, ветвится и вымывается. На последнем кадре она почти незаметна. По этому примеру нельзя определить тип сосуда.'],
- ['Смешанное · сосудистое и эпидуральное','На ранних кадрах видна быстро меняющаяся ветвь. После её вымывания остаётся околокорешковый и эпидуральный след. Поздний кадр скрывает часть картины.'],
+ ['Смешанное · сосудистое и эпидуральное','На ранних кадрах видна быстро меняющаяся ветвь. После её вымывания остаётся околокорешковый и эпидуральный след. Поздняя эпидуральная тень не исключает сосудистого распространения.'],
  ['Интратекальное','В прямой проекции виден центральный столб контраста. В профиль проследите плавный градиент плотности внутри контура дурального мешка. Сравните с более тонкой дорсальной полосой в эпидуральном примере.'],
  ['Внутридисковое','На боковой проекции тень удерживается в пределах межпозвонкового диска. В прямой проекции она распространяется поперечно и остаётся локальной.'],
- ['КПС · выход за пределы сустава','Сначала заполняется суставная щель. Затем от её заднего контура отходит дополнительный след в сторону крестца. В этом примере есть и внутрисуставная, и внесуставная части.'],
+ ['КПС · выход за пределы сустава','Сначала заполняется суставная щель. Затем от её заднего контура отходит дополнительный след в сторону крестца. В этом примере есть и внутрисуставная, и внесуставная части. Выход контраста сам по себе не доказывает промах или клиническое осложнение.'],
  ['Околокорешковое и эпидуральное','Проследите тень вдоль корешка и её переход к эпидуральной области. В этой серии нет быстрого исчезновения отдельной ветви.'],
  ['Дорсальное эпидуральное','В профиль виден узкий неоднородный продольный след в задней части канала. В прямой проекции заполнение асимметрично.'],
  ['КПС · внутрисуставное','Контраст очерчивает неровную суставную щель. В этой модели за её пределами нет отдельного следа. По одному снимку нельзя исключить небольшую утечку.']
@@ -166,6 +166,7 @@ function phase94(t){
  const c=cine94
  $('time94').value=t;$('clock94').textContent=t+'%'
  c.views.forEach(view=>view(t,c.diff))
+ if(c.checkPhases)c.checkPhases(t)
 }
 function play94(){
  if(raf94){stop94();return}
@@ -202,11 +203,13 @@ function focus94(el){
 }
 function explain94(id){
  const ref=id===2?1:[4,7].includes(id)?2:0
- return '<strong>'+scenarios94[id][0]+'</strong><p>'+scenarios94[id][1]+'</p><a target="_blank" rel="noopener" href="'+refs94[ref]+'">'+['Madhavan и соавт. · обзор и снимки','Madhavan и соавт. · исправленный рис. 8','Fortin и соавт. · артрограммы КПС'][ref]+' ↗</a>'
+ const alert=id===0||id===1?'<p><b>Любой сосудистый компонент потенциально опасен.</b> Введение останавливают. При подозрении на артериальный кровоток процедуру прекращают. <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002863/">IPSIS · безопасность ↗</a></p>':''
+ return '<strong>'+scenarios94[id][0]+'</strong><p>'+scenarios94[id][1]+'</p>'+alert+'<a target="_blank" rel="noopener" href="'+refs94[ref]+'">'+['Madhavan и соавт. · обзор и снимки','Madhavan и соавт. · исправленный рис. 8','Fortin и соавт. · артрограммы КПС'][ref]+' ↗</a>'
 }
 function show94(){
  stop94();focus94(null)
  const c=cine94,item=c.deck[c.index],id=item.id,study=c.mode==='study',review=c.mode==='review'
+ c.checkPhases=null
  const top=$('dashboard94'),task=$('task94')
  $('serial94').textContent=study?'Атлас':(review?'Разбор ':'Билет ')+(c.index+1)+' / '+c.deck.length
  $('reading94').hidden=false
@@ -227,7 +230,18 @@ function show94(){
  }else{
   top.innerHTML='<p>Выберите один вариант по всей серии. Нажмите на снимок для увеличения. Ответы откроются после восьмого билета.</p>'
   task.innerHTML='<div class="options94"></div><div class="row"><button id="commit94" class="primary" disabled>'+(c.index===7?'Завершить экзамен':'Подтвердить ответ →')+'</button></div>'
-  let answer=null
+  // Count displayed frames only. A seek directly to the end skips the early phase.
+  let answer=null,early=false,late=false
+  const note=document.createElement('p'),commit=$('commit94')
+  note.setAttribute('role','status')
+  commit.parentNode.before(note)
+  c.checkPhases=t=>{
+   if(t>=15&&t<=40)early=true
+   if(t>=85)late=true
+   const text=early&&late?'Ранняя и поздняя фазы просмотрены.':'Для ответа посмотрите '+(!early&&!late?'раннюю и позднюю фазы':!early?'раннюю фазу':'позднюю фазу')+'. Используйте кнопки под снимками или «Пуск».'
+   if(note.textContent!==text)note.textContent=text
+   commit.disabled=answer===null||!early||!late
+  }
   for(let i of shuffle94(scenarios94.map((_,i)=>i))){
    const btn=document.createElement('button');btn.textContent=scenarios94[i][0]
    btn.onclick=()=>{
@@ -235,12 +249,13 @@ function show94(){
     for(let b of task.querySelectorAll('.options94 button')){
      b.classList.toggle('on',b===btn);b.setAttribute('aria-pressed',b===btn?'true':'false')
     }
-    $('commit94').disabled=false
+    commit.disabled=!early||!late
    }
    task.firstChild.append(btn)
   }
   $('commit94').onclick=()=>{
-   if(answer===null)return
+   if(answer===null||!early||!late)return
+   c.checkPhases=null
    c.answers.push(answer)
    if(c.mode==='case'){decision95(answer);return}
    if(c.answers.length===c.deck.length){finish94();return}

@@ -11,11 +11,14 @@ const waiting=()=>agenda.filter(i=>scheduled(i)&&arrivals[i]<=state.minute&&!don
 const unfinished=()=>agenda.find(i=>scheduled(i)&&state.records[i]?.start&&!done(i))
 const current=()=>state.records[state.id]
 function log(text){state.events.unshift({at:state.minute,text});state.unread++}
-function newDay(base,ids){
+const secondDay=()=>!!patients[6].epilogue
+const dayLabel=()=>secondDay()?'29 ноября':'26 ноября'
+function newDay(base,ids,season){
  scene=""
  state={...blank(),minute:465,coverage:[5],reserve:[25],events:[],unread:0,positions:{},stops:0}
- Career.newRun(base,ids)
- log('Анна на смене. Первый приём в 08:30. Регистрация откроется до начала приёма.')
+ Career.newRun(base,ids,season)
+ applySeason(state.rpg.season)
+ log((secondDay()?'Смена 02 · За кулисами. ':'Смена 01 · Чужая подпись. ')+'Анна на смене. Первый приём в 08:30. Регистрация откроется до начала приёма.')
 }
 if(!state.minute)newDay()
 function restartShift(){
@@ -31,7 +34,7 @@ function status(i){
  return i===5?'Вне записи':'По записи'
 }
 function schedule(){
- modal('Расписание · 26 ноября', '<small>07:45–18:00 · Пятница · 2032</small><p>08:00 · Передача смены<br>08:30–18:00 · Приём и наблюдение</p>'+
+ modal('Расписание · '+dayLabel(), '<small>07:45–18:00 · '+(secondDay()?'Понедельник':'Пятница')+' · 2032</small><p>08:00 · Передача смены<br>08:30–18:00 · Приём и наблюдение</p>'+
  agenda.filter(i=>i!==5||state.minute>=840).map(i=>btn(time(slots[i])+'　'+nameOf(i)+'<br><small>'+status(i)+'</small>','chart('+i+')','full')).join('')+
  '<p>13:00 · Перерыв команды<br>18:00 · Закрытие и отчёт</p><p class="muted">После закрытия завершаем начатую работу и принимаем всех, кто уже пришёл.</p>')
 }
@@ -40,7 +43,7 @@ function notifications(){
  let b=document.getElementById('news');if(b)b.textContent='События'
  modal('Журнал событий',state.events.map(e=>'<div class="fact"><b>'+time(e.at)+'</b>'+e.text+'</div>').join(''))
 }
-const notes={480:'Олег принял регистратуру. Запись на день открыта.',555:'Алина предупредила, что задерживается.',780:'Перерыв. В клинике остаётся дежурная команда.',900:'Светлана в палате наблюдения. Лена рядом.',1080:'18:00 · Новых записей нет. Завершите оставшиеся приёмы.'}
+const notes={480:'Олег принял регистратуру. Запись на день открыта.',get 555(){return nameOf(1)+' предупредила, что задерживается.'},780:'Перерыв. В клинике остаётся дежурная команда.',get 900(){return nameOf(6)+' в палате наблюдения. Лена рядом.'},1080:'18:00 · Новых записей нет. Завершите оставшиеся приёмы.'}
 function advance(target){
  let before=state.minute
  for(let m=before+1;m<=target;m++){
@@ -55,7 +58,7 @@ function advance(target){
     log('Приём на паузе · '+nameOf(state.id))
    }
    state.id=i;state.records[i]={facts:[],time:0,start:m}
-   log(i===5?'Срочный вызов · Виктор Рябов':'Тревога · палата наблюдения')
+   log(i===5?'Срочный вызов · '+nameOf(5):'Тревога · палата наблюдения')
    state.phase='alarm'
    return
   }
@@ -68,7 +71,7 @@ function nextTime(){
 function skip(m){if(state.phase!=='board'||state.trip||!m||m<=state.minute)return;advance(m);render()}
 function alarm(){
  let other=state.paused
- return '<article class="panel intro"><em class="red">● Срочно · '+time(state.minute)+'</em><h1>'+p().room+'</h1><h2>'+p().name+'</h2><p>'+(state.id===5?p().bio:'Лена вызывает бригаду. У Светланы после процедуры резко ухудшилось состояние.')+'</p>'+
+ return '<article class="panel intro"><em class="red">● Срочно · '+time(state.minute)+'</em><h1>'+p().room+'</h1><h2>'+p().name+'</h2><p>'+(state.id===5?p().bio:'Лена вызывает бригаду. В палате наблюдения резко ухудшилось состояние пациентки.')+'</p>'+
  (other?'<div class="fact">Приём сохранён · '+nameOf(other.id)+'<br>После передачи вы вернётесь к тому же действию.</div>':'')+
  btn(state.id===5?'К срочному осмотру':'Войти в палату',state.id===5?"phase('visit')":'startCode()','full warn')+'</article>'
 }
@@ -150,7 +153,7 @@ function queue(){
  (open!=null?btn('Продолжить · '+nameOf(open),'resumeCase('+open+')','primary full'):'')+
  w.map(i=>'<div class="row">'+btn(face(i)+'<span>'+nameOf(i)+'<br><small>'+status(i)+'</small></span>','chart('+i+')','dossierLink full')+
  btn(i===2?'Подойти в холл':'Вызвать в кабинет','invite('+i+')','primary full',open!=null)+'</div>').join('')+
- (!w.length&&open==null?'<p class="muted">'+(agenda.every(done)?'Все восемь историй завершены.':'Регистратура сообщит о поступлении.')+'</p>':'')+
+ (!w.length&&open==null?'<p class="muted">'+(agenda.every(done)?'Все восемь историй завершены.':state.minute<500&&secondDay()?'В театре по соседству неделя премьеры. В понедельник в клинику один за другим придут те, чьи имена обычно напечатаны мелким шрифтом.':'Регистратура сообщит о поступлении.')+'</p>':'')+
  (next?btn('Далее · '+time(next)+' →','skip('+next+')',w.length||open!=null?'full':'primary full'):'')+
  (agenda.every(done)?btn('Закрыть смену →','closeDay()','full primary'):'')+
  (!state.audit&&clues().length>=2?btn('Проверить рассылку','audit()','full'):'')+
@@ -169,6 +172,7 @@ function selectUnit(id){
 }
 const shades=['#4b6675','#bb6749','#917d74','#5c5651','#407c77','#63564a','#985343','#525065']
 cast.splice(7,5,...patients.map((a,i)=>[a.name,'Пациент',shades[i],['#a4a095','#884d31','#d6caba','#533329','#372726','#ad9984','#573833','#412e25'][i],[4]]))
+applySeason(state.rpg?.season||1)
 function mountFloor(){
  scene='map';s={tour:true};initFloor()
  units.splice(7)
@@ -208,7 +212,7 @@ function closeDay(){
 }
 function dayReport(){
  let stats=agenda.map(i=>state.records[i]),waits=agenda.filter(scheduled).map(i=>state.records[i].start-arrivals[i])
- return '<div class="layout"><article class="panel"><small>Москва · 26 ноября 2032 / '+time(state.minute)+'</small><h1>Смена закрыта</h1><p>Виктор передан в стационар. У Светланы восстановлено кровообращение. Исход реанимации задан учебным сценарием.</p>'+
+ return '<div class="layout"><article class="panel"><small>Москва · '+dayLabel()+' 2032 / '+time(state.minute)+'</small><h1>Смена закрыта</h1><p>'+nameOf(5)+' передан в стационар. '+nameOf(6)+' — кровообращение восстановлено. Исход реанимации задан учебным сценарием.</p>'+
  agenda.map(i=>btn(time(state.records[i].start)+'　'+nameOf(i)+'<br><small>'+state.records[i].owner+'</small>','chart('+i+')','full')).join('')+'</article>'+
  '<aside class="receipt"><em>Анна Соколова · 08 / 08</em><h2>Итоги дня</h2>Среднее ожидание · '+Math.round(waits.reduce((a,b)=>a+b)/waits.length)+' мин<br>Самое долгое · '+Math.max(...waits)+' мин<hr>Передачи специалистам · '+stats.filter(r=>r.accepted).length+'<br>Прервано и продолжено · '+state.stops+'<br>Подстраховка при СЛР · '+state.urgent.filter(a=>a.k).length+' / 3<hr>Обещано звонков · '+stats.filter(r=>r.promised).length+'<br>Переработка · '+(state.minute-1080)+' мин<hr>'+btn(state.audit?'К контрольным звонкам':'Проверить рассылку →','epilogue()','primary full')+btn('Журнал дня','notifications()','full')+btn('Начать заново','restartShift()','full')+'</aside></div>'
 }
@@ -218,7 +222,7 @@ function renderShift(scroll){
  remember();cancelAnimationFrame(frameId);scene='';pop.close();Career.tick();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
- let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены',secondDay()?'Смена 02':'Смена 01').replace('после обеих смен','после смены')
  if(state.phase==='report')content+='<div class="panel progress07"><p>С-дуга · сеансы '+(state.practice?.visits||0)+' · сравнения '+(state.practice?.passed||0)+' · полные случаи с зачётом '+(state.practice?.cases95||0)+'</p>'+skills08()+'</div>'
  if(state.phase==='visit'&&rounds[state.id]||state.phase==='exam'){
   let count=(current().orders||[]).filter(o=>!o.read&&o.due<=state.minute).length
@@ -233,7 +237,7 @@ function renderShift(scroll){
   let h=current().sheet?.history.at(-1)
   content=btn(h?'Рабочая версия · '+files07[state.id].ideas[h.k]+'　/　Изменить':'Открыть осмотр и гипотезы','open07(3)','full')+content
  }
- desk.innerHTML='<header><a href="./index.html?v=097">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
+ desk.innerHTML='<header><a href="./index.html?v=100">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　'+(secondDay()?'29 НОЯ · 02':'26 НОЯ · 01'))+'</small>'+
  (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
  '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Карьера'+(Career.available().length?' •':''),'Career.open()','quiet careerButton97')+btn('Кабинет врача','tools08()','quiet')+PC96.bar()+
  '</header><section>'+content+'</section><footer>'+(stored?'Автосохранение в браузере':'Сохранение недоступно')+' · Вымышленные случаи · Учебная игра, не руководство по лечению</footer>'
@@ -259,7 +263,7 @@ function launch09(full=false){
  state.practice??={visits:0,passed:0}
  state.practice.visits++
  log('Практикум на фантоме · 10 мин');render(false)
- modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=096'+(full?'&amp;practice=choose':'')+'" ></iframe>','room09')
+ modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=100'+(full?'&amp;practice=choose':'')+'" ></iframe>','room09')
 }
 addEventListener('message',e=>{
  const f=pop.querySelector('#sim09')

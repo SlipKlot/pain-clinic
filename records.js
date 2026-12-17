@@ -126,7 +126,7 @@ function trail07(a,f){
 function sheet07(i){
  let r=state.records[i],a=files07[i],f=r?.sheet
  if(!r)return ''
- if(!a)return '<div class="fact"><b>Экстренная карта</b>'+(i===5?'Срочный маршрут. Плановое обследование отложено.':'Запись команды наблюдения. Обстоятельства реакции уточняются.')+'</div>'
+ if(!a)return '<div class="fact"><b>Экстренная карта</b>'+(i===5?'Срочный маршрут. Плановое обследование отложено.':'Запись команды наблюдения. Обстоятельства события уточняются.')+'</div>'
  return (f?'<h3>Карта боли и осмотр</h3>'+f.seen.map(n=>'<p>'+a.points[n][2]+' · '+a.points[n][3]+'</p>').join('')+
  results07(a,f)+trail07(a,f):'')+(r.done?review07(i):'')
 }
@@ -169,5 +169,5 @@ function exam07(){
 function compare07(i){
  let r=state.records[i],a=files07[i]
  if(!r?.follow)return ''
- return consequence08(i)+'<div class="panel progress07"><small>Динамика · '+nameOf(i)+'</small><div class="cards"><div><h3>26 ноября</h3>'+(a?a.baseline:patients[i].bio)+'</div><div><h3>'+(i===7&&r.initial?'Через шесть недель':'Последующий контакт')+'</h3>'+r.result+'</div></div><hr>'+(a?review07(i):'')+btn('История приёма','chart('+i+')','quiet')+'</div>'
+ return consequence08(i)+'<div class="panel progress07"><small>Динамика · '+nameOf(i)+'</small><div class="cards"><div><h3>'+dayLabel()+'</h3>'+(a?a.baseline:patients[i].bio)+'</div><div><h3>'+(i===7&&r.initial?'Через шесть недель':'Последующий контакт')+'</h3>'+r.result+'</div></div><hr>'+(a?review07(i):'')+btn('История приёма','chart('+i+')','quiet')+'</div>'
 }

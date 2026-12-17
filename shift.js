@@ -43,7 +43,7 @@ const notes={480:'Олег принял регистратуру. Запись �
 function advance(target){
  let before=state.minute
  for(let m=before+1;m<=target;m++){
-  state.minute=m
+  state.minute=m;notify08(m)
   if(notes[m])log(notes[m])
   else if(slots.includes(m)&&scheduled(slots.indexOf(m))&&!state.records[slots.indexOf(m)])log('Время приёма · '+nameOf(slots.indexOf(m)))
   for(let i of agenda)if(scheduled(i)&&arrivals[i]===m)log(nameOf(i)+(i===2?' в холле. Лена и врач уже рядом.':' · регистрация завершена'))
@@ -62,7 +62,7 @@ function advance(target){
 }
 function spend(n){advance(state.minute+n);render(state.phase==='alarm')}
 function nextTime(){
- return [...arrivals,...slots,480,780,930,1080].filter(m=>m>state.minute).sort((a,b)=>a-b)[0]
+ return [...arrivals,...slots,...due08(),480,780,930,1080].filter(m=>m>state.minute).sort((a,b)=>a-b)[0]
 }
 function skip(m){if(state.phase!=='board'||state.trip||!m||m<=state.minute)return;advance(m);render()}
 function alarm(){
@@ -93,7 +93,7 @@ function chart(i){
  let a=patients[i],r=state.records[i],active=state.phase==='board'&&!state.trip
  let action=state.id===i&&state.phase==='visit'&&scheduled(i)?btn('Карта боли и осмотр','open07()','full primary'):active&&scheduled(i)&&!done(i)&&state.minute>=arrivals[i]?
  (r?btn('Продолжить приём','resumeCase('+i+')','primary full'):btn(i===2?'Подойти в холл':'Вызвать на приём','invite('+i+')','primary full',unfinished()!=null)):''
- modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+sheet07(i)+
+ modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+orders08(i)+meeting08(i)+sheet07(i)+
  '<div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Цель пациента</b>'+a.goal+'</div>'+
  (r?'<p>Начало · '+time(r.start)+(r.end?'　Завершение · '+time(r.end):'')+'</p>'+
  r.facts.map(k=>'<div class="fact"><b>'+(r.evidence?.includes(k)?'✓ ':'')+a.facts[k][0]+'</b>'+a.facts[k][1]+'</div>').join('')+
@@ -201,7 +201,7 @@ function finishTrip(){
 function remember(){if(scene==='map')for(let u of units)state.positions[u.id]=u.p.slice()}
 function closeDay(){
  if(!agenda.every(done))return
- if(state.minute<1080)advance(1080)
+ advance(Math.max(1080,...due08()))
  state.id=null
  phase('report')
 }
@@ -213,13 +213,18 @@ function dayReport(){
 }
 function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
 function guide(){
- modal('Одна смена','<p>Версия 0.7 · На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
+ modal('Одна смена','<p>Версия 0.8 · В кабинете врача доступны атлас, учебные снимки и навыки. На приёме откройте «Тесты и консилиум», отправьте запрос и изучите результат до решения. На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
 }
 function renderShift(scroll){
  remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
- let content=state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ if(state.phase==='report')content+='<div class="panel progress07">'+skills08()+'</div>'
+ if(state.phase==='visit'&&rounds[state.id]||state.phase==='exam'){
+  let count=(current().orders||[]).filter(o=>!o.read&&o.due<=state.minute).length
+  content=btn('Тесты и консилиум'+(count?' · готово '+count:''),"phase('lab')",count?'full warn':'full')+content
+ }
  if(state.phase==='outcome')content=compare07(state.id)+content
  if(state.phase==='end')content+=agenda.map(compare07).join('')
  if(state.phase==='plan'&&scheduled(state.id)){
@@ -228,7 +233,7 @@ function renderShift(scroll){
  }
  desk.innerHTML='<header><a href="./index.html">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
  (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
- '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Правила','guide()','quiet')+
+ '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Кабинет врача','tools08()','quiet')+btn('Правила','guide()','quiet')+
  '</header><section>'+content+'</section><footer>'+(stored?'Автосохранение в браузере':'Сохранение недоступно')+' · Вымышленные случаи · Учебная игра, не руководство по лечению</footer>'
  if(map)mountFloor()
  if(scroll)scrollTo(0,0)

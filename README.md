@@ -2,7 +2,7 @@
 
 [Играть](https://slipklot.github.io/pain-clinic/) · [Тренажёр С-дуги](https://slipklot.github.io/pain-clinic/arm.html)
 
-Браузерная игра на русском языке. Версия 0.7. Статические файлы, локальные модели и шрифты. Для 3D нужен WebGL.
+Браузерная игра на русском языке. Версия 0.8. Статические файлы, локальные модели и шрифты. Для 3D нужен WebGL.
 
 ## [Одна смена](https://slipklot.github.io/pain-clinic/shift.html)
 
@@ -49,3 +49,13 @@ Three.js r160 · MIT, see THREE-LICENSE.txt. Oswald · see OFL.txt.
 [Играть в главу](https://slipklot.github.io/pain-clinic/cases.html) · [Игровой цикл и сценарии для ведущего](DESIGN.md)
 
 Две смены, восемь историй с портретами и текстовыми описаниями, командная реанимация, журнал решений и повторные обращения. У этой главы отдельное сохранение. Кнопка «Тренировка СЛР» запускает самостоятельное упражнение.
+
+## Клиническое мышление · 0.8
+
+«Кабинет врача» открывает ориентиры L3–S1, задания на локализацию, архив и игровой прогресс. Профиль pain.training.08 хранится в браузере отдельно от смены. Вкладка «Тесты и консилиум» доступна на шести плановых приёмах. Ожидание условное. Запросы работают параллельно, непросмотренные результаты требуют сверки при повторном контакте. Для экстренных случаев маршрут сохранён. Ориентиры атласа даны схематично по [MSD Manual](https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-common-radiculopathies-by-cord-level).
+
+Архив содержит отдельные примеры, не связанные с игровыми картами. Оригинальные файлы с Wikimedia Commons включены без изменений.
+
+- [МРТ](https://commons.wikimedia.org/wiki/File:Lumbar_MRI_t2-tse-rst-sagittal_09.jpg) · Stillwaterising · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- [КТ](https://commons.wikimedia.org/wiki/File:BurstSaL4LCT.png) · James Heilman, MD · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [УЗИ](https://commons.wikimedia.org/wiki/File:Knee_ultrasound_110331101733_1019530.jpg) · Nevit Dilmen · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)

@@ -40,3 +40,13 @@ header small{width:auto;order:0}header{padding:4px}.onFloor{padding:3px}
 .painGrid .quote{margin:14px 0;font-size:19px}
 .progress07{margin:16px 0}.progress07 a,dialog a{color:var(--mint)}
 @media(max-width:680px){.tabs07{grid-template-columns:1fr 1fr}.painGrid{grid-template-columns:1fr;gap:10px}.atlas{max-width:235px}.tabs07 button{font-size:16px}}
+.wide08{width:min(830px,96vw)}
+.switch08{margin:12px 0;display:flex;gap:6px}
+.switch08 button{flex:1;text-align:center}
+.film08{background:#030606;max-height:46dvh;overflow:auto;border:1px solid #637573}
+.film08 img{display:block;width:100%;max-width:none}
+.range08{display:flex;align-items:center;gap:12px;margin:8px 0}
+.range08 input{flex:1;min-width:0;height:26px;accent-color:var(--mint)}
+.skill08{margin:7px 0}.skill08 progress{width:100%;height:10px;display:block;accent-color:var(--mint)}
+dialog summary{cursor:pointer;color:var(--mint)}
+@media(max-width:700px){.wide08 .painGrid{grid-template-columns:1fr}.wide08 .atlas{max-width:178px}header .quiet{white-space:nowrap}}

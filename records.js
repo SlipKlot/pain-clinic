@@ -169,5 +169,5 @@ function exam07(){
 function compare07(i){
  let r=state.records[i],a=files07[i]
  if(!r?.follow)return ''
- return '<div class="panel progress07"><small>Динамика · '+nameOf(i)+'</small><div class="cards"><div><h3>26 ноября</h3>'+(a?a.baseline:patients[i].bio)+'</div><div><h3>'+(i===7&&r.initial?'Через шесть недель':'Последующий контакт')+'</h3>'+r.result+'</div></div><hr>'+(a?review07(i):'')+btn('История приёма','chart('+i+')','quiet')+'</div>'
+ return consequence08(i)+'<div class="panel progress07"><small>Динамика · '+nameOf(i)+'</small><div class="cards"><div><h3>26 ноября</h3>'+(a?a.baseline:patients[i].bio)+'</div><div><h3>'+(i===7&&r.initial?'Через шесть недель':'Последующий контакт')+'</h3>'+r.result+'</div></div><hr>'+(a?review07(i):'')+btn('История приёма','chart('+i+')','quiet')+'</div>'
 }

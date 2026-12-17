@@ -152,6 +152,7 @@ function follow(){
  }).join('')+'</div>'+(remaining.length?'':btn('Разобрать главу →',"phase('end')",'full primary'))+'</article><aside class="receipt"><em>Контрольные контакты</em><h2>Осталось '+remaining.length+' из 8</h2>У Анны два окна для личного разговора. Пропущенный звонок не отменяет клиническую помощь.<hr>Окон осталось · '+(2-state.calls.length)+'</aside></div>'
 }
 function call(i){
+ if(inShift&&checkReturn08(i))return
  state.id=i;let a=p(),r=rec()
  if(a.urgent||a.resus){r.follow=true;r.result=r.initial||a.resus?a.out:a.later;return phase('outcome')}
  if(r.owner.startsWith('Анна')&&state.calls.length<2)return phase('phone')

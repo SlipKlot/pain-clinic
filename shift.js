@@ -257,7 +257,7 @@ function launch09(){
  state.practice??={visits:0,passed:0}
  state.practice.visits++
  log('Практикум на фантоме · 10 мин');render(false)
- modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=09"></iframe>','room09')
+ modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=091"></iframe>','room09')
 }
 addEventListener('message',e=>{
  const f=pop.querySelector('#sim09')

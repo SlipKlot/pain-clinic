@@ -37,7 +37,10 @@ function depthSlice(){
    pen.stroke()
   }
  }
- if(surfaceOK){section(surfaces,'#314046','#75d6c9');section(models,'#817a67','#f2d2a0')}
+ if(surfaceOK){section(surfaces,'#314046','#75d6c9');for(let tag of order91)if(enabled91.has(tag)){
+   let c=palette[tag][1];section(tissue.filter(m=>m.tag===tag),c+'66',c)
+  }
+  section(models,'#817a67','#f2d2a0')}
  pen.font='17px monospace';pen.textAlign='center'
  for(let d=0;d<=150;d+=5){
   const x=cutX(d),major=d%25===0

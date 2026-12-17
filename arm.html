@@ -1,13 +1,14 @@
 <!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAIN CLINIC • Рентген-операционная</title>
-<link rel="stylesheet" href="lab.css?v=09">
-<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9</span><button id="help">О модели</button><button id="reset">Сброс</button></header>
+<link rel="stylesheet" href="lab.css?v=091">
+<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.1</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
 <main>
 <div class="modes"><button>01 &nbsp; Трансфораминальная блокада</button><button>02 &nbsp; Фасеточный сустав</button><button>03 &nbsp; Крестцово-подвздошный сустав</button></div>
 <div class="grid">
 <section><h2>Операционная <em>3D</em></h2>
 <div id="scene"><div id="fail" hidden>Для объёмной сцены включите WebGL. Проекция и инструменты работают отдельно.</div></div>
 <div class="row"><button id="back">Общий вид</button><button id="closeup">Крупно</button><button id="macro">К кончику</button><button id="see">Скелет</button></div>
-<p>Потяните сцену, чтобы осмотреть пациента. Колесо меняет масштаб.</p>
+<div class="row"><button id="atlas">Атлас 3D</button><button id="ghost">Прозрачные кости</button></div>
+<div id="layers"></div><p class="legend">Слои видны в атласе и на разрезе. Видимость не меняет движение частиц. Цвета не переносятся на рентгенограмму.</p>
 <h2>Положение дуги <em id="degrees"></em></h2>
 <div class="row presets"><button>Прямая</button><button>Косая</button><button>Боковая</button></div>
 <div id="machine"></div>
@@ -21,7 +22,7 @@
 <div class="read"><b>Глубина по оси</b><output id="depthval"></output></div>
 <input type="range" min="0" max="1500" id="advance" value="0" aria-label="Глубина по оси иглы">
 <div class="row"><button data-step="-5">−5</button><button data-step="-1">−1 мм</button><button data-step="-0.1">−0,1</button><button id="homeTip">Кожа</button><button data-step="0.1">+0,1</button><button data-step="1">+1 мм</button><button data-step="5">+5</button></div>
-<div id="proximity" role="status"></div><div class="legend" id="normalDepth"></div></div>
+<div id="probe"></div><div id="proximity" role="status"></div><div class="legend" id="normalDepth"></div></div>
 <div class="row"><button id="arc" class="on">Двигать дугу</button><button id="tip">Точка входа</button><button id="invert">Инверсия</button></div>
 <p id="hint"></p>
 <div id="lens"></div>
@@ -35,7 +36,7 @@
 <div class="contrastPanel"><div class="row"><select id="amount" aria-label="Размер порции"><option value="0">Малая порция</option><option value="1" selected>Средняя порция</option><option value="2">Большая порция</option></select><select id="speed" aria-label="Темп воспроизведения"><option value="68">×0,5</option><option value="34" selected>×1</option><option value="17">×2</option></select></div>
 <div class="row"><button class="primary" id="inject">Ввести контраст</button><button id="pauseFlow" disabled>Пауза</button><button id="clean">Очистить</button></div></div>
 <div id="flow"></div>
-<p id="note"></p><p class="legend">При воспроизведении ось фиксирована. «Пауза» позволяет сдвинуть иглу, не сдвигая след. Шкала фазы прокручивает запись.</p>
+<p id="note"></p><div id="track91"></div><div class="row"><button id="subtract">Только контраст</button><button id="pair">Две проекции</button></div><p class="legend">При воспроизведении ось фиксирована. «Пауза» позволяет сдвинуть иглу, не сдвигая след. Шкала фазы прокручивает запись.</p>
 <div class="paper"><b>Задание</b><div id="quest">Сохраните кадр, измените проекцию и сравните положение кончика иглы.</div></div>
 <button hidden id="finish">Завершить практикум</button></section></div>
 <footer>POCUS MOSCOW GAMES &nbsp; / &nbsp; Учебная симуляция. Геометрия и контраст условны. Для клинической навигации не предназначена.</footer></main>
@@ -43,7 +44,15 @@
 <p>Рентгенограмма синтезируется по трёхмерным поверхностям костей. Видимая плотность зависит от толщины и взаимного наложения. Это не КТ и не снимок пациента.</p>
 <p>В режиме «Точка входа» перетащите маркер на прямой проекции или используйте ползунки в разделе «Игла». Изменение точки или наклона сбрасывает глубину. Глубина отсчитывается от поверхности модели вдоль оси иглы. W продвигает её на 1 мм, S отводит на 1 мм, Shift меняет шаг на 5 мм. Жёлтое кольцо отмечает кончик. В «Боковой» проекции движение заметнее.</p>
 <p>Разрез построен вдоль оси иглы. Это сечение сеток, а не вторая флюорограмма. В режиме «Точный ход» движение пальца замедлено в 10 раз. При глубине менее 1,5 мм запуск контраста ограничен разрешением сетки.</p><p>При первом пересечении с поверхностью кости движение останавливается. Отсутствие пересечения относится только к видимым костным моделям в пределах виртуальной длины иглы. Контакт не означает достижения клинической цели.</p>
-<p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Нет разметки сосудов, нервов, капсул и эпидурального пространства. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
+<p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Диски и сетка конского хвоста взяты из Z-Anatomy. Толщина корешков L3–L5 и окружающие зоны, дуральный мешок, границы эпидуральной области и суставные капсулы реконструированы приближённо. Сосудистый и интратекальный перенос не моделируются. Капсулы показаны как объёмы вокруг суставных поверхностей. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
 <p>Модели костей адаптированы из Z-Anatomy, Gauthier Kervyn &amp; Marcin Zielinski, на основе BodyParts3D © The Database Center for Life Science. Конвертация ArianArsenal/anatomy-explorer. Адаптация сеток и системы координат · CC BY-SA 4.0. Визуализация · Three.js, MIT.</p>
 </dialog>
-<script src="three.min.js"></script><script src="bones.js"></script><script src="body.js"></script><script src="lab.js?v=09"></script><script src="depth.js?v=09"></script><script src="flow.js?v=09"></script><script>boot09()</script></html>
+<script src="three.min.js"></script><script src="bones.js"></script><script src="body.js"></script><dialog id="two91"><h2>Одна фаза · два ракурса <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
+<div class="pair91"><div><small>Прямая · 0°</small><canvas width="580" height="580" id="front91"></canvas></div><div><small>Боковая · 90°</small><canvas width="580" height="580" id="side91"></canvas></div></div>
+<p id="phase91"></p><p>Рассчитано на одном фантоме. Масштаб зависит от расстояния до виртуального детектора. Форма тени не подтверждает положение иглы.</p></dialog>
+<dialog id="refDialog"><h2>Сопоставление <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
+ <div class="pair91"><div><small>Фантом · текущий кадр</small><canvas width="580" height="580" id="copy91"></canvas></div>
+ <div><small>Ваш учебный снимок</small><img hidden id="example91" alt="Локальный снимок"><p>Выберите обезличенный PNG или JPEG. Файл открывается локально, не отправляется на сервер и не сохраняется игрой.</p><input id="file91" type="file" accept="image/jpeg,image/png"><button id="clearRef">Убрать снимок</button></div></div>
+ <p>Сопоставляйте направление проекции, границы и неоднородность тени. Масштабы и анатомия могут различаться. Это учебный просмотр без совмещения изображений.</p>
+ <p>Примеры в публикациях<br><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/">Madhavan и соавт. · рис. 5–6 · эпидуральное распространение ↗</a><br><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4656236/">Артрография · рис. 17 · фасеточные суставы ↗</a></p></dialog>
+ <script src="tissue.js?v=091"></script><script src="lab.js?v=091"></script><script src="depth.js?v=091"></script><script src="flow.js?v=091"></script><script src="anatomy.js?v=091"></script><script>setup91();boot09()</script></html>

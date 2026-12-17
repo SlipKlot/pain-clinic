@@ -64,12 +64,12 @@ function setTravel(mm){
  shown=false;$('compare').textContent='Сравнить'
  hidden=false;$('hide').textContent='Скрыть'
  const stop=!!contact&&travel>=limit
- $('advance').value=travel>=limit?Math.ceil(limit*10):Math.round(travel*10)
+ probe91();$('advance').value=travel>=limit?Math.ceil(limit*10):Math.round(travel*10)
  $('depthval').textContent=travel.toFixed(1).replace('.',',')+' мм'
  $('proximity').textContent=!surfaceOK?'Точка вне поверхности модели':exitSkin?'До выхода из модели · '+(limit-travel).toFixed(1)+' мм':stop?'Контакт с костью · '+contact:contact?'До кости по оси ≈ '+(limit-travel).toFixed(1).replace('.',',')+' мм':'На пути иглы кость не обнаружена'
  $('depthbox').classList.toggle('stop',stop)
  $('normalDepth').textContent='По вертикали · '+(shaft().z*travel).toFixed(1).replace('.',',')+' мм　/　вне тела · '+(150-travel).toFixed(1).replace('.',',')+' мм'
- if(!cloud)$('note').textContent=travel<1.5?'Продвиньте иглу по разрезу. Контраст доступен в модели от 1,5 мм.':'Рассеяние от кончика с учётом костных поверхностей. Объём условный.'
+ if(!cloud)$('note').textContent=blocked91(region91)?'В этом слое симуляция контраста недоступна.':travel<1.5?'Продвиньте иглу по разрезу. Контраст доступен в модели от 1,5 мм.':'Рассеяние от кончика с учётом костных поверхностей. Объём условный.'
  lockFlow(false)
  for(let e of document.querySelectorAll('[data-step]'))e.disabled=+e.dataset.step>0?travel>=limit:travel===0
  $('homeTip').disabled=!travel
@@ -80,7 +80,7 @@ $('advance').oninput=e=>setTravel(+e.target.value/10)
 $('homeTip').onclick=()=>setTravel(0)
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setTravel(travel+Number(b.dataset.step)))
 document.addEventListener('keydown',e=>{
- if(document.querySelector('dialog').open||e.ctrlKey||e.altKey||e.metaKey)return
+ if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.code==='KeyW'||e.code==='KeyS'){e.preventDefault();setTravel(travel+(e.code==='KeyW'?1:-1)*(e.shiftKey?5:precision?.1:1))}
 })
 const origin=()=>center().add(V(P.trans,P.shift,0)),rotation=()=>new T.Quaternion().setFromEuler(new T.Euler(-P.pitch*rad,P.yaw*rad,P.roll*rad,'YXZ'))
@@ -115,11 +115,15 @@ function expose(project){
  }
  }
  }
+ // Detector response with a low-frequency gain field and fine detector noise.
+ const shadow=bodyShadow91(project)
  let seed=53
  for(let i=0;i<depth.length;i++){
  let x=i%n/n-.5,y=Math.floor(i/n)/n-.5,rr=x*x+y*y
  seed=(1664525*seed+1013904223)>>>0
- let val=207-rr*161+(seed/4294967296-.5)*17-151*(1-Math.exp(-Math.abs(depth[i])/57-rim[i]*.057))
+ let noise=seed/4294967296-.5
+ let val=213-rr*147+noise*15-158*(1-Math.exp(-Math.abs(depth[i])/61-rim[i]*.05))
+ val+=shadow(x+.5,y+.5)+3*Math.sin(13*x+2*Math.sin(7*y))+2*Math.sin(23*y-6*x)
  let g=rr>.242?9:reverse?255-val:val
  im.data.set([g*.95,g,g*1.015,255],i*4)
  }
@@ -129,16 +133,20 @@ function draw(){
  if(queued)return
  queued=true;requestAnimationFrame(render)
 }
-function render(){
+function render(filmOnly=false){
  queued=false
  const {project}=projector(),key=[P.yaw,P.pitch,P.roll,P.trans,P.shift,P.field,level,mode,reverse].join()
  if(prev!==key){expose(project);prev=key}
  ctx.drawImage(base,0,0)
+ $('ghost').classList.toggle('on',transparent&&ghost91)
+ $('atlas').classList.toggle('on',transparent&&anatomy91)
+ $('subtract').disabled=!cloud
  ctx.save();ctx.beginPath();ctx.arc(290,290,285,0,7);ctx.clip()
  ctx.lineCap='round';ctx.lineJoin='round'
+ if(subtract91&&cloud){ctx.fillStyle=reverse?'#202328':'#d8dbdc';ctx.fillRect(0,0,size,size)}
  evolve();inkFilm(project)
  drawDepth()
- if(!hidden&&surfaceOK){
+ if(!hidden&&surfaceOK&&!(subtract91&&cloud)){
  let [x,y]=project(...point().toArray()),[a,b]=project(...point().addScaledVector(shaft(),150).toArray())
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=reverse?'#fff':'#161518';ctx.lineWidth=Math.max(2,1.25*size/P.field);ctx.stroke()
  ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.lineWidth=1.7;ctx.strokeStyle=travel===limit&&contact?'#ff613f':'#eea33d';ctx.stroke()
@@ -157,10 +165,11 @@ function render(){
  $('quest').textContent='Сравнение выполнено. Разные проекции помогают увидеть смещение по глубине. Это не оценка положения иглы.'
  $('finish').hidden=parent===window
  }
- world?.update()
+ if(filmOnly!==true)world?.update()
 }
-function clearFlow(){shown=false;$('compare').textContent='Сравнить';cancelAnimationFrame(flowId);deposit=null;cloud=null;P.fill=0;sliders.fill.el.disabled=true;lockFlow(false);setTravel(travel)}
+function clearFlow(){subtract91=false;$('subtract').classList.remove('on');$('track91').textContent='';shown=false;$('compare').textContent='Сравнить';cancelAnimationFrame(flowId);deposit=null;cloud=null;P.fill=0;sliders.fill.el.disabled=true;lockFlow(false);setTravel(travel)}
 function reset(){
+ ghost91=false;anatomy91=false;
  cancelAnimationFrame(flowId);running=false;cloud=null;deposit=null
  if(world){if(transparent)$('see').click();$('back').click()}
  for(let k in sliders)P[k]=sliders[k].start
@@ -219,6 +228,7 @@ function operatingRoom(){
  function oval(g,m,x,y,z,w,l,h){let o=mesh(g,new T.SphereGeometry(1,32,20),m,x,y,z);o.scale.set(w,l,h);return o}
  function tube(g,m,p,q,r,r2=r){let a=V(...p),b=V(...q),o=mesh(g,new T.CylinderGeometry(r2,r,a.distanceTo(b),32),m,...a.clone().lerp(b,.5).toArray());o.quaternion.setFromUnitVectors(V(0,1,0),b.sub(a).normalize());return o}
  function rod(g,m,x,y,z,z2,r){return tube(g,m,[x,y,z],[x,y,z2],r)}
+ const showTissue=addTissue91(room,bone)
  const patient=group(),spine=group(),arm=group(),needle=group(),ink=group()
  for(const {p,f} of models){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setIndex(new T.BufferAttribute(f,1));geo.computeVertexNormals()
@@ -295,6 +305,8 @@ function operatingRoom(){
  link.position.copy(a).lerp(b,.5);link.scale.y=a.distanceTo(b);link.quaternion.setFromUnitVectors(V(0,1,0),b.sub(a).normalize())
  needle.position.copy(point());needle.quaternion.setFromUnitVectors(V(0,0,1),shaft());needle.visible=!hidden&&surfaceOK
  patient.visible=!transparent
+ showTissue()
+ arm.visible=!(transparent&&anatomy91)
  if(oldD!==deposit||oldF!==P.fill){
   particles.visible=!!cloud&&!!P.fill
   if(oldD!==deposit){
@@ -310,21 +322,22 @@ function operatingRoom(){
   }
   oldD=deposit;oldF=P.fill
  }
- let target=radius<380?point():radius<1400?center():V(-100,-98,-84)
+ let target=radius<380&&!anatomy91?point():radius<1400?center():V(-100,-98,-84)
  cam.position.copy(target).addScaledVector(V(Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el)),radius);cam.lookAt(target)
  renderer.render(room,cam)
  }
  drag(renderer.domElement,(dx,dy)=>{az-=dx*.012;el=Math.max(-1.4,Math.min(1.53,el+dy*.012));update()})
  box.onwheel=e=>{e.preventDefault();radius=Math.max(145,Math.min(6000,radius*Math.exp(e.deltaY*.001)));update()}
- $('see').onclick=()=>{transparent=!transparent;$('see').classList.toggle('on',transparent);update()}
- $('closeup').onclick=()=>{radius=695;az=.59;el=.74;update()}
- $('macro').onclick=()=>{radius=174;az=side<0?2.88:.26;el=.55;if(!transparent)$('see').click();update()}
- $('back').onclick=()=>{radius=3550;az=.58;el=.51;update()}
+ $('atlas').onclick=()=>{transparent=true;anatomy91=true;ghost91=true;az=side<0?2.65:.49;el=.65;radius=330;$('see').classList.add('on');draw()}
+ $('see').onclick=()=>{anatomy91=false;transparent=!transparent;$('see').classList.toggle('on',transparent);draw()}
+ $('closeup').onclick=()=>{anatomy91=false;radius=695;az=.59;el=.74;update()}
+ $('macro').onclick=()=>{anatomy91=false;radius=174;az=side<0?2.88:.26;el=.55;if(!transparent)$('see').click();update()}
+ $('back').onclick=()=>{anatomy91=false;radius=3550;az=.58;el=.51;update()}
  new ResizeObserver(()=>{cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix();renderer.setSize(box.clientWidth,box.clientHeight);update()}).observe(box)
  return {update}
 }
 function boot09(){
-try{world=operatingRoom()}catch(e){console.error(e);$('fail').hidden=false;for(let id of ['back','closeup','see','macro'])$(id).disabled=true}
+try{world=operatingRoom()}catch(e){console.error(e);$('fail').hidden=false;for(let id of ['back','closeup','see','macro','atlas','ghost'])$(id).disabled=true}
 reset()
 
 }

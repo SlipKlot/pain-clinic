@@ -32,3 +32,15 @@ select{font:15px Os;color:var(--teal);border:1px solid var(--line);background:#1
 #depthbox .read:first-child b{margin-right:auto}
 #depthbox #fastInject{color:#ffcf89;border-color:#c58c48}
 @media(max-width:500px){#depthbox .read:first-child b{width:100%;font-size:12px}#depthbox .read:first-child button{flex:1;min-height:33px;padding:4px}}
+#layers{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+#layers button{padding:5px 8px;font-size:14px;display:flex;align-items:center;gap:6px}
+#layers i{width:9px;height:9px;border-radius:50%}
+#probe,#track91{font:14px/1.4 Arial;color:var(--teal);margin:6px 0}
+#probe.caution{color:#ffae86}#track91:not(:empty){padding:9px;border-left:2px solid var(--teal);background:#112327}
+#track91:not(:empty):before{content:"Частицы на модели · ";color:#ffce8e}
+#two91,#refDialog{width:96vw;max-width:1100px}
+#refDialog input{height:auto;margin:10px 0}
+#refDialog a{color:var(--teal)}
+.pair91{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair91>div{min-width:0}.pair91 img,.pair91 canvas{width:100%;max-height:58vh;object-fit:contain;background:black;margin-top:8px}
+@media(max-width:660px){header{flex-wrap:wrap}header button{font-size:13px;padding:5px 7px}.pair91{grid-template-columns:1fr}.pair91 canvas,.pair91 img{max-height:32vh}#layers button{min-height:34px}}

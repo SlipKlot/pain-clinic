@@ -90,6 +90,7 @@ function initFloor(){
  }
 }
 function statusOf(u){
+ if(u.label)return u.label
  if(u.escort)return u.route.length?'Идёт с сопровождающим':'Ждёт сотрудника'
  let j=u.job
  if(j)return j.phase==='work'?jobs[j.n][2]+' · '+Math.ceil(u.wait)+' с':j.phase==='meet'?'Идёт за пациентом':'В пути · '+(stations[jobs[j.n][0]][2]||'Телефон')
@@ -120,6 +121,7 @@ function assign(id,n,script=false){
  if(!script){watch(id);ding(495);toast(cast[id][0]+' · '+jobs[n][1]);save()}
 }
 function nextStep(u,dt){
+ if(u.stationary)return
  if(u.wait>0){u.wait-=dt;return}
  let j=u.job
  if(j){
@@ -141,16 +143,16 @@ function nextStep(u,dt){
 }
 const moveKeys={KeyW:[0,-1],KeyS:[0,1],KeyD:[1,0],KeyA:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}
 addEventListener('keydown',e=>{
- if(scene!=='map'||D.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(scene!=='map'||D.open||hero.stationary||e.ctrlKey||e.metaKey||e.altKey)return
  if(moveKeys[e.code]){e.preventDefault();keys.add(e.code);hero.route=[];hero.visit=null;focusId=0;followCam=true}
- if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();watch(0)}
+ if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(typeof focusOn==='function')focusOn(0);else watch(0)}
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 addEventListener('blur',()=>keys.clear())
 addEventListener('pagehide',()=>{if(scene==='map')save()})
 function tick(u,dt){
  let p=u.p,old=p.slice(),manual=!u.id&&keys.size
- let speed=!u.id?143:u.escort||u.job?.patient?50:u.job?89:u.id>6?35+u.id:56+u.id*2
+ let speed=u.speed||(!u.id?143:u.escort||u.job?.patient?50:u.job?89:u.id>6?35+u.id:56+u.id*2)
  if(manual){
  let x=0,y=0;for(let k of keys){x+=moveKeys[k][0];y+=moveKeys[k][1]}
  let m=speed*dt/(Math.hypot(x,y)||1)
@@ -197,7 +199,7 @@ function shade(x,w,col){
  let g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#201b1bc9');g.addColorStop(.23,col);g.addColorStop(.68,col);g.addColorStop(1,'#161822ce');return g
 }
 function figure(u,x,y){
- let id=u.id,[name,role,color,hair]=cast[id],staff=id<7,coat=id<3,female=[0,2,5,7,9].includes(id)
+ let id=u.id,[name,role,color,hair]=cast[id],staff=id<7,coat=id<3,female=u.female??[0,2,5,7,9].includes(id)
  let skin=['#d59c75','#dfad87','#bf8366'][id%3],dark='#211d1e',trouser=['#273338','#373838','#38343a','#354345','#283744','#235252','#343538'][id]||'#453934'
  let gait=u.walk?Math.sin(u.phase):0,working=u.job?.phase==='work',back=u.dy<-.38,side=Math.abs(u.dy)<.64
  ctx.save();ctx.translate(x,y)
@@ -281,8 +283,8 @@ function paint(){
  figure(u,x,y);ctx.restore()
  }
  for(let {x,y,u} of ordered){
- if(!u.id||u.id!==hover&&u.id!==focusId&&!u.job)continue
- let text=cast[u.id][0]+(u.id===hover||u.id===focusId?'  ·  '+statusOf(u):u.job.phase==='work'?'  ✓':'  →')
+ if(!u.id||!u.label&&u.id!==hover&&u.id!==focusId&&!u.job)continue
+ let text=u.label&&u.id!==hover&&u.id!==focusId?cast[u.id][0].split(' ')[1]||cast[u.id][0]:cast[u.id][0]+(u.id===hover||u.id===focusId?'  ·  '+statusOf(u):u.job.phase==='work'?'  ✓':'  →')
  ctx.font='12px Os, sans-serif';ctx.textAlign='center'
  let width=ctx.measureText(text).width+14
  x=Math.max(width/2+2,Math.min(1098-width/2,x));y-=69*(.84+y/2300)
@@ -298,7 +300,7 @@ function centerUnit(force=true){
 }
 function resizeFloor(by=0){
  zoom=Math.min(2.5,Math.max(.65,zoom+by))
- let w=Math.max(view.clientWidth,view.clientHeight*1100/619,portrait()?960:0)*zoom;board.style.marginTop=Math.max(0,(view.clientHeight-w*619/1100)/2)+"px"
+ let w=Math.max(view.clientWidth,view.clientHeight*1100/619,matchMedia('(max-aspect-ratio:5/4)').matches?960:0)*zoom;board.style.marginTop=Math.max(0,(view.clientHeight-w*619/1100)/2)+"px"
  board.style.width=w+'px';board.style.height=w*619/1100+'px'
  centerUnit()
 }
@@ -316,6 +318,9 @@ function liveMap(){
  show('live','<div class="viewport"><div class="board"><img alt="План клиники" src="art/floor.webp" draggable="false"><canvas width="2200" height="1238"></canvas>'+pins+'</div></div>'+
  (s.tour?receipt('Свободная прогулка','Выберите сотрудника или точку на полу'):receipt(rooms[next],goals[s.step]))+
  '<div class="tools metal"><button aria-label="Отдалить" onclick="resizeFloor(-.25)">−</button><button aria-label="Найти Анну" onclick="watch(0)">◎</button><button aria-label="Приблизить" onclick="resizeFloor(.25)">+</button><button aria-label="Метки кабинетов" onclick="toggleSigns()">'+icon('home')+'</button></div>'+controls)
+ bindFloor()
+}
+function bindFloor(onFrame){
  view=G.querySelector('.viewport');board=view.firstChild
  const cv=board.querySelector('canvas')
  ctx=cv.getContext('2d');ctx.scale(2,2)
@@ -337,7 +342,8 @@ function liveMap(){
  cv.onpointerup=e=>{
  let tap=down&&!down[4];down=null;if(!tap)return
  let p=local(e),id=hit(p)
- if(id>=0)return person(id)
+ if(id>=0)return onFrame?selectUnit(id):person(id)
+ if(hero.stationary)return
  hero.visit=null;focusId=0;followCam=true;keys.clear();go(hero,p)
  }
  view.onwheel=e=>{followCam=false}
@@ -353,13 +359,14 @@ function liveMap(){
  for(let u of units){tick(u,elapsed/frames);if(scene!=='map')return}
  if(D.open)break
  }
+ if(onFrame&&onFrame())return
  paint();if(followCam)centerUnit(false)
  if(t-saved>1500){save();saved=t}
  }
  frameId=requestAnimationFrame(animate)
  }
  animate(last)
- if(!s.floor.shown){s.floor.shown=true;toast('Нажмите на пол, чтобы идти. Выберите сотрудника для поручения.')}
+ if(!onFrame&&!s.floor.shown){s.floor.shown=true;toast('Нажмите на пол, чтобы идти. Выберите сотрудника для поручения.')}
 }
 function toggleSigns(){board.classList.toggle('bare')}
 addEventListener('resize',()=>{if(scene==='map')resizeFloor()})

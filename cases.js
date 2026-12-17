@@ -1,10 +1,11 @@
 'use strict'
-const desk=document.getElementById('desk'),pop=document.getElementById('pop'),key='pain.signature.1'
+const inShift=document.documentElement.hasAttribute('data-shift')
+const desk=document.getElementById('desk'),pop=document.getElementById('pop'),key=inShift?'pain.shift.06':'pain.signature.1'
 const rota=[[3,0,4,1],[5,2,7,6]],all=rota.flat()
 const blank=()=>({day:0,id:null,phase:'board',records:{},calls:[],audit:'',coverage:[2,2],reserve:[10,10],urgent:[],scene:0})
 let state=blank(),stored=true
 try{state=JSON.parse(localStorage.getItem(key))||blank()}catch{stored=false}
-const p=()=>patients[state.id],rec=()=>state.records[state.id],list=()=>rota[state.day],done=i=>state.records[i]?.done
+const p=()=>patients[state.id],rec=()=>state.records[state.id],list=()=>inShift?agenda:rota[state.day],done=i=>state.records[i]?.done
 function keep(){try{localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function btn(t,f,cl='',locked=false){return '<button '+(locked?'disabled':'')+' class="'+cl+'" onclick="'+f+'">'+t+'</button>'}
 const face=(i,c='')=>'<div class="face '+c+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100+'%" role="img" aria-label="'+patients[i].name+'"></div>'
@@ -15,7 +16,7 @@ function story(i){
  modal(a.title,'<div class="dossier">'+face(i)+'<div><small>Карта 0'+(i+1)+' · '+a.age+' '+(i===3||i===5?'года':i===6?'год':'лет')+'</small><h3>'+a.name+'</h3><p class="muted">'+a.work+'</p></div></div><div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Личная цель</b>'+a.goal+'</div>'+btn('Все истории','library()','quiet'))
 }
 function how(){modal('Как устроена глава','<p>Две смены и контрольные звонки через несколько недель. Выберите пациента, соберите факты, предложите план и назначьте ответственного за связь.</p><p>На обычный приём есть 15 игровых минут. Резерв на смену — 10 минут и две консультации коллег. Чтение историй не расходует время. Срочная помощь всегда доступна.</p><p>Сравните цели пациентов и сообщения в журнале. Поспешное решение можно исправить при повторном обращении. В учебной реанимации команда подхватит пропущенные действия.</p><p>Сохранение этой главы отдельно от первой смены. Карточки содержат вымышленные истории.</p>'+btn('Начать главу заново','askReset()','warn'))}
-function askReset(){modal('Сбросить «Чужую подпись»?','<p>История этой главы будет заменена. Первая смена сохранится.</p>'+btn('Сбросить главу','state=blank();render()','warn'))}
+function askReset(){if(inShift)return restartShift();modal('Сбросить «Чужую подпись»?','<p>История этой главы будет заменена. Первая смена сохранится.</p>'+btn('Сбросить главу','state=blank();render()','warn'))}
 const source={ng193:'https://www.nice.org.uk/guidance/ng193',ng65:'https://www.nice.org.uk/guidance/ng65',ng127:'https://www.nice.org.uk/guidance/ng127',cg147:'https://www.nice.org.uk/guidance/cg147',cg150:'https://www.nice.org.uk/guidance/cg150',rcuk:'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines'}
 function sources(i){const k=patients[i].source;return '<a target="_blank" rel="noopener" href="'+source[k]+'">'+(k==='rcuk'?'RCUK · BLS 2025':'NICE · '+k.toUpperCase())+' ↗</a>'+({2:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/ng226">NICE NG226 ↗</a>',4:' · <a target="_blank" rel="noopener" href="https://www.nice.org.uk/guidance/cg185">NICE CG185 ↗</a>',6:' · <a target="_blank" rel="noopener" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines">RCUK · особые обстоятельства ↗</a>',7:' · <a target="_blank" rel="noopener" href="https://ichd-3.org/8-headache-attributed-to-a-substance-or-its-withdrawal/8-2-medication-overuse-headache-moh/8-2-2-triptan-overuse-headache/">МКГБ-3 ↗</a>'}[i]||'')}
 function phase(v){state.phase=v;render()}
@@ -29,9 +30,10 @@ function ledger(){
 const clues=()=>all.filter(i=>state.records[i]?.sms)
 function message(i){let goal=patients[i].goal;return '<p>В анкете · «'+goal+'»</p><p>В сообщении · «Гарантируем, что вы сможете <b>'+goal+'</b>». Подпись — А. Соколова.</p>'}
 function ribbon(){
+ if(inShift)return tape()
  return '<aside class="receipt"><em>● &nbsp; Лента обещаний</em><h2>Анна Соколова</h2>Консультации команды · '+state.coverage[state.day]+' / 2<br>Резерв · '+state.reserve[state.day]+' мин<hr>'+list().filter(done).map(i=>'<p><b>'+patients[i].name+'</b><br>'+state.records[i].owner+'</p>').join('')+'<hr>Сообщения для сверки · '+clues().length+(state.audit?'<p>Рассылка остановлена</p>':clues().length>=2?btn('Сверить подписи','audit()','full'):'<p>Найдите две копии сообщений, чтобы проверить подпись.</p>')+'</aside>'
 }
-function board(){
+function caseBoard(){
  let locked=state.day===1&&!done(5)
  let cards=list().map(i=>{
  let a=patients[i],r=state.records[i],urgent=a.urgent&&!done(i)
@@ -47,19 +49,19 @@ function openCase(i){
  state.records[i]??={facts:[],time:15}
  phase('visit')
 }
-function historyBack(){state.id=null;phase('board')}
+function historyBack(){if(inShift)return leaveRoom();state.id=null;phase('board')}
 function portrait(i){let a=patients[i];return '<aside class="panel portrait">'+face(i,'big')+'<div><small>Карта 0'+(i+1)+'</small><h2>'+a.name+'</h2><p class="muted">'+a.work+' · '+a.age+'</p>'+btn('История пациента','story('+i+')','quiet')+'</div></aside>'}
 function facts(){let a=p(),r=rec();return r.facts.map(k=>'<div class="fact"><b>'+a.facts[k][0]+'</b>'+a.facts[k][1]+'</div>').join('')+(r.consult?'<div class="fact"><b>'+a.colleague+'</b>'+a.opinion+'</div>':'')}
 function inspect(k){
  let r=rec(),cost=k===3?5:[5,7,4][k],extra=Math.max(0,cost-r.time)
  if(extra>state.reserve[state.day])return
- if(k===3){if(!state.coverage[state.day]||r.consult)return;state.coverage[state.day]--;r.consult=true}
+ if(k===3){if(inShift)return transfer();if(!state.coverage[state.day]||r.consult)return;state.coverage[state.day]--;r.consult=true}
  else{if(r.facts.includes(k))return;r.facts.push(k);if(k===(p().smsFact??2)&&p().sms&&!state.audit)r.sms=true}
- r.time=Math.max(0,r.time-cost);state.reserve[state.day]-=extra;render(false)
+ r.time=Math.max(0,r.time-cost);state.reserve[state.day]-=extra;if(inShift)return spend(cost);render(false)
 }
 function visit(){
  let a=p(),r=rec(),i=state.id
- let actions=a.facts.map(([t],k)=>[t,[5,7,4][k]]).concat([[state.id===4?'Ирина · без личных данных':a.colleague,5]]).map(([t,c],k)=>{
+ let actions=a.facts.map(([t],k)=>[t,[5,7,4][k]]).concat([[inShift?transferLabel(i):state.id===4?'Ирина · без личных данных':a.colleague,5]]).map(([t,c],k)=>{
  let used=k===3?r.consult:r.facts.includes(k),extra=Math.max(0,c-r.time)
  return used?'':btn(t+' · '+c+' мин'+(extra?' (резерв '+extra+')':''),'inspect('+k+')','full',extra>state.reserve[state.day]||k===3&&!state.coverage[state.day])
  }).join('')
@@ -83,8 +85,8 @@ function decide(n){
  r.evidence=[];phase('evidence')
 }
 function promise(){
- let d=state.day,used=list().filter(i=>state.records[i]?.owner==='Анна · перезвонить').length
- return '<div class="layout case">'+portrait(state.id)+'<article class="panel"><small>Личное обещание</small><h2>Кто выйдет на связь?</h2><p>Цель пациента — '+p().goal+'.</p><div class="fact">'+p().choices[rec().answer]+'</div>'+(state.id===3?'<p class="strip">Игорь согласовал только личный номер. Олег ведёт переписку по претензии. Медицинский план обсуждает врач.</p>':state.id===4?'<p class="strip">Ася выбирает, кто может с ней связаться. Обсуждение с коллегой до согласия обезличено.</p>':'')+'<p>В расписании есть одно окно для личного звонка. Для передачи коллеге нужен свободный ресурс команды.</p>'+btn('Позвоню лично · '+(used?'окно занято':'есть окно'),'commitPlan(0)','full',!!used)+btn('С согласия пациента передать звонок коллеге · 1 консультация','commitPlan(1)','full',!state.coverage[d])+btn('Дать контакт клиники без обещания звонка','commitPlan(2)','full')+btn('Пересмотреть план',"phase('plan')",'quiet')+'</article>'+ribbon()+'</div>'
+ let d=state.day,used=list().filter(i=>state.records[i]?.owner==='Анна · перезвонить').length>=(inShift?2:1)
+ return '<div class="layout case">'+portrait(state.id)+'<article class="panel"><small>Личное обещание</small><h2>Кто выйдет на связь?</h2><p>Цель пациента — '+p().goal+'.</p><div class="fact">'+p().choices[rec().answer]+'</div>'+(state.id===3?'<p class="strip">Игорь согласовал только личный номер. Олег ведёт переписку по претензии. Медицинский план обсуждает врач.</p>':state.id===4?'<p class="strip">Ася выбирает, кто может с ней связаться. Обсуждение с коллегой до согласия обезличено.</p>':'')+'<p>В расписании '+(inShift?'два окна для личных звонков.':'есть одно окно для личного звонка.')+' Для передачи коллеге нужен свободный ресурс команды.</p>'+btn('Позвоню лично · '+(used?'окно занято':'есть окно'),'commitPlan(0)','full',!!used)+btn('С согласия пациента передать звонок коллеге · 1 консультация','commitPlan(1)','full',!state.coverage[d])+btn('Дать контакт клиники без обещания звонка','commitPlan(2)','full')+btn('Пересмотреть план',"phase('plan')",'quiet')+'</article>'+ribbon()+'</div>'
 }
 function commitPlan(k){
  let r=rec()
@@ -108,7 +110,7 @@ function audit(late=false){
 function trace(n){
  if(n!==1){state.late=true;keep();return modal('Олег нашёл общий шаблон','<p>В журнале отправки нет ручного ввода. Сопоставьте глаголы в анкете с текстом гарантии. Пока шла проверка, очередь звонков выросла.</p>')}
  state.audit=state.late?'late':'early'
- if(state.audit==='early')state.coverage[state.day]=Math.min(2,state.coverage[state.day]+1)
+ if(state.audit==='early')state.coverage[state.day]=Math.min(inShift?5:2,state.coverage[state.day]+1)
  phase('auditEnd')
 }
 function compare(){
@@ -190,7 +192,7 @@ function end(){
 }
 function body(){
  switch(state.phase){
- case 'board':return board()
+ case 'board':return caseBoard()
  case 'visit':return visit()
  case 'plan':return plan()
  case 'promise':return promise()
@@ -208,13 +210,14 @@ function body(){
  case 'end':return end()
  }
 }
-function afterAudit(){phase(state.day===1&&list().every(done)?'follow':state.before)}
+function afterAudit(){if(inShift)return phase(state.before);phase(state.day===1&&list().every(done)?'follow':state.before)}
 function render(scroll=true){
+ if(inShift)return renderShift(scroll)
  pop.close();keep()
  desk.innerHTML='<header><a href="./index.html">‹ PAIN CLINIC</a><small>Чужая подпись &nbsp; / &nbsp; '+(['follow','revisit','phone','outcome','end'].includes(state.phase)?'Эпилог':'Смена 0'+(state.day+1))+'</small>'+btn('8 историй','library()','quiet')+btn('Тренировка СЛР','drill()','quiet')+btn('Журнал','ledger()','quiet')+btn('Правила','how()','quiet')+'</header><section>'+body()+'</section><footer>'+(stored?'Прогресс главы сохраняется в этом браузере.':'Сохранение недоступно.')+' Вымышленные случаи. Учебная игра, не руководство по лечению. &nbsp; · &nbsp; POCUS MOSCOW GAMES</footer>'
  if(scroll)scrollTo(0,0)
 }
-render()
+if(!inShift)render()
 
 function library(){
  modal('Истории пациентов',patients.map((a,i)=>btn(face(i)+'<span>'+a.name+' · '+a.title+'</span>','story('+i+')','full dossierLink')).join(''))

@@ -1,0 +1,230 @@
+'use strict'
+// Minutes since midnight. Reception, procedures and the two urgent calls share one clock.
+const agenda=[0,1,4,3,2,5,6,7],slots=[510,555,720,660,600,840,900,925]
+const arrivals=[500,568,720,648,590,840,900,923],roomsById=[7,8,20,4,7,8,3,7]
+const providers=[3,1,3,1,2,4,5,1],D=pop,G=desk
+let scene='',s,save=keep
+const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+const nameOf=i=>patients[i].name
+const scheduled=i=>!patients[i].urgent&&!patients[i].resus
+const waiting=()=>agenda.filter(i=>scheduled(i)&&arrivals[i]<=state.minute&&!done(i)&&!state.records[i]?.start).sort((a,b)=>arrivals[a]-arrivals[b])
+const unfinished=()=>agenda.find(i=>scheduled(i)&&state.records[i]?.start&&!done(i))
+const current=()=>state.records[state.id]
+function log(text){state.events.unshift({at:state.minute,text});state.unread++}
+function newDay(){
+ scene=""
+ state={...blank(),minute:465,coverage:[5],reserve:[25],events:[],unread:0,positions:{},stops:0}
+ log('Анна на смене. Первый приём в 08:30. Нажмите «Далее», чтобы дождаться регистрации.')
+}
+if(!state.minute)newDay()
+function restartShift(){
+ modal('Начать день заново?', '<p>Записи этой смены будут удалены. Обе сюжетные главы сохранятся.</p>'+btn('Начать заново','newDay();render()','warn'))
+}
+function status(i){
+ let r=state.records[i]
+ if(done(i))return 'Завершён · '+time(r.end??state.minute)
+ if(r?.start)return state.paused?.id===i?'Прервано':state.id===i?'На приёме':'На паузе'
+ if(i===6&&state.minute>=900)return 'Под наблюдением'
+ if(state.minute>=arrivals[i])return 'Ожидает · '+(state.minute-arrivals[i])+' мин'
+ if(i===1&&state.minute>=slots[i])return 'Опаздывает'
+ return i===5?'Вне записи':'По записи'
+}
+function schedule(){
+ modal('Расписание · 26 ноября', '<small>07:45–18:00 · Пятница · 2032</small><p>08:00 · Передача смены<br>08:30–18:00 · Приём и наблюдение</p>'+
+ agenda.filter(i=>i!==5||state.minute>=840).map(i=>btn(time(slots[i])+'　'+nameOf(i)+'<br><small>'+status(i)+'</small>','chart('+i+')','full')).join('')+
+ '<p>13:00 · Перерыв команды<br>18:00 · Закрытие и отчёт</p><p class="muted">После закрытия завершаем начатую работу и принимаем всех, кто уже пришёл.</p>')
+}
+function notifications(){
+ state.unread=0;keep()
+ let b=document.getElementById('news');if(b)b.textContent='События'
+ modal('Журнал событий',state.events.map(e=>'<div class="fact"><b>'+time(e.at)+'</b>'+e.text+'</div>').join(''))
+}
+const notes={480:'Олег принял регистратуру. Запись на день открыта.',555:'Алина предупредила, что задерживается.',780:'Перерыв. В клинике остаётся дежурная команда.',900:'Светлана в палате наблюдения. Лена рядом.',1080:'18:00 · Новых записей нет. Завершите оставшиеся приёмы.'}
+function advance(target){
+ let before=state.minute
+ for(let m=before+1;m<=target;m++){
+  state.minute=m
+  if(notes[m])log(notes[m])
+  else if(slots.includes(m)&&scheduled(slots.indexOf(m))&&!state.records[slots.indexOf(m)])log('Время приёма · '+nameOf(slots.indexOf(m)))
+  for(let i of agenda)if(scheduled(i)&&arrivals[i]===m)log(nameOf(i)+(i===2?' в холле. Лена и врач уже рядом.':' · регистрация завершена'))
+  if(m===840||m===930){
+   let i=m===840?5:6
+   if(state.phase!=='board'){
+    state.paused={id:state.id,phase:state.phase,remaining:target-m};state.stops++
+    log('Приём на паузе · '+nameOf(state.id))
+   }
+   state.id=i;state.records[i]={facts:[],time:0,start:m}
+   log(i===5?'Срочный вызов · Виктор Рябов':'Тревога · палата наблюдения')
+   state.phase='alarm'
+   return
+  }
+ }
+}
+function spend(n){advance(state.minute+n);render(state.phase==='alarm')}
+function nextTime(){
+ return [...arrivals,...slots,480,780,930,1080].filter(m=>m>state.minute).sort((a,b)=>a-b)[0]
+}
+function skip(m){if(state.phase!=='board'||state.trip||!m||m<=state.minute)return;advance(m);render()}
+function alarm(){
+ let other=state.paused
+ return '<article class="panel intro"><em class="red">● Срочно · '+time(state.minute)+'</em><h1>'+p().room+'</h1><h2>'+p().name+'</h2><p>'+(state.id===5?p().bio:'Лена вызывает бригаду. У Светланы после процедуры резко ухудшилось состояние.')+'</p>'+
+ (other?'<div class="fact">Приём сохранён · '+nameOf(other.id)+'<br>После передачи вы вернётесь к тому же действию.</div>':'')+
+ btn(state.id===5?'К срочному осмотру':'Войти в палату',state.id===5?"phase('visit')":'startCode()','full warn')+'</article>'
+}
+function leaveRoom(){
+ let i=state.id,r=current()
+ if(!r.done){r.page=state.phase;log('Приём отложен · '+nameOf(i));state.id=null;return phase('board')}
+ r.end=state.minute;log(nameOf(i)+' · '+r.owner)
+ if(!scheduled(i)){
+  advance(state.minute+(i===5?15:30))
+  if(state.paused){
+   let prev=state.paused;state.paused=null;state.id=prev.id;advance(state.minute+prev.remaining)
+   log('Приём возобновлён · '+nameOf(prev.id));return phase(prev.phase)
+  }
+ }else{
+  state.phase='board';state.id=null
+  let end=Math.max(state.minute+3,r.start+15)
+  advance(end);r.end=state.minute
+  if(state.phase==='alarm')return render()
+ }
+ state.id=null;phase('board')
+}
+function chart(i){
+ let a=patients[i],r=state.records[i],active=state.phase==='board'&&!state.trip
+ let action=active&&scheduled(i)&&!done(i)&&state.minute>=arrivals[i]?
+ (r?btn('Продолжить приём','resumeCase('+i+')','primary full'):btn(i===2?'Подойти в холл':'Вызвать на приём','invite('+i+')','primary full',unfinished()!=null)):''
+ modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+
+ '<div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Цель пациента</b>'+a.goal+'</div>'+
+ (r?'<p>Начало · '+time(r.start)+(r.end?'　Завершение · '+time(r.end):'')+'</p>'+
+ r.facts.map(k=>'<div class="fact"><b>'+(r.evidence?.includes(k)?'✓ ':'')+a.facts[k][0]+'</b>'+a.facts[k][1]+'</div>').join('')+
+ (r.consult?'<p>'+a.colleague+' · '+a.opinion+'</p>':'')+
+ (r.transfer?'<p>'+r.transfer+'</p>':'')+(r.answer!=null?'<div class="strip">'+(r.done?'План':'Черновик')+' · '+a.choices[r.answer]+'</div>':'')+
+ (i===6?codeReview():'')+'<p>'+(r.owner||'Приём открыт')+'</p><p>'+(r.note||'')+'</p><p>'+(r.result||'')+'</p>':'<p>Осмотр ещё не начат.</p>'))
+}
+function invite(i){
+ if(unfinished()!=null||!waiting().includes(i)||state.trip)return
+ state.id=i;state.trip={room:roomsById[i]};log(nameOf(i)+(i===2?' · Анна идёт в холл':' · вызов в кабинет'))
+ render()
+}
+function resumeCase(i){state.id=i;phase(current().page||'visit')}
+function transferLabel(i){return 'Запросить мнение · '+patients[i].colleague+(i===4?' · обезличено':'')}
+function transfer(send=false){
+ let i=state.id,r=current(),a=p(),staff=providers[i]
+ if(send){
+  if(r.transfer||!state.coverage[0])return;state.coverage[0]--
+  r.transfer=time(state.minute)+' · '+cast[staff][0]+' принимает пациента с согласия. Анна проверяет итоговый план.'
+  state.trip={room:[8,7,8,7,13,8,3,8][i],staff}
+  log(a.name+' · передача специалисту');return phase('board')
+ }
+ if(r.consult||!state.coverage[0])return
+ r.consult=true;state.coverage[0]--;let extra=Math.max(0,5-r.time)
+ r.time=Math.max(0,r.time-5);state.reserve[0]-=extra
+ spend(5)
+}
+function arrive(){
+ let {staff,room}=state.trip,i=state.id
+ state.trip=null
+ if(!staff){
+  state.records[i]={start:state.minute,time:15,facts:[],room}
+  log(nameOf(i)+' · начало приёма');return phase('visit')
+ }
+ let r=current();r.room=room;r.accepted=cast[staff][0]
+ log(r.accepted+' · передача принята')
+ state.phase='visit'
+ if(!r.consult&&staff===[3,1,5,6,2,4,5,1][i])r.consult=true
+ spend(5)
+}
+function tape(){
+ let r=current(),i=state.id
+ return '<aside class="receipt"><em>● Лента обещаний</em><h2>'+time(state.minute)+' · Анна</h2>Команда · '+state.coverage[0]+' из 5<br>Резерв · '+state.reserve[0]+' мин<hr>'+
+ (r?.accepted?'Передача принята · '+r.accepted+'<hr>':'')+
+ (state.phase==='visit'&&scheduled(i)&&!r.transfer?btn('С согласия передать приём · '+cast[providers[i]][0]+' · '+cast[providers[i]][1]+' · 5 мин / 1 ресурс','transfer(true)','full',!state.coverage[0]):'')+
+ agenda.filter(done).map(j=>'<p><b>'+nameOf(j)+'</b><br>'+state.records[j].owner+'</p>').join('')+
+ (state.audit?'Рассылка остановлена':clues().length>=2&&scheduled(i)?btn('Сверить подписи','audit()','full'):'')+'</aside>'
+}
+function queue(){
+ let w=waiting(),open=unfinished(),next=nextTime(),trip=state.trip
+ if(trip)return '<em>Маршрут · '+stations[trip.room][2]+'</em><h2>'+p().name+'</h2><p>'+(trip.staff?cast[trip.staff][0]+' принимает пациента':'Анна и пациент встречаются')+'</p>'+btn('Завершить переход →','finishTrip()','primary full')
+ return '<div class="flex"><em>Регистратура</em><em>✓ '+agenda.filter(done).length+' / 8</em></div><h2>В очереди · '+w.length+'</h2>'+
+ (open!=null?btn('Продолжить · '+nameOf(open),'resumeCase('+open+')','primary full'):'')+
+ w.map(i=>'<div class="row">'+btn(face(i)+'<span>'+nameOf(i)+'<br><small>'+status(i)+'</small></span>','chart('+i+')','dossierLink full')+
+ btn(i===2?'Подойти в холл':'Вызвать в кабинет','invite('+i+')','primary full',open!=null)+'</div>').join('')+
+ (!w.length&&open==null?'<p class="muted">'+(agenda.every(done)?'Все восемь историй завершены.':'Регистратура сообщит о поступлении.')+'</p>':'')+
+ (next?btn('Далее · '+time(next)+' →','skip('+next+')',w.length||open!=null?'full':'primary full'):'')+
+ (agenda.every(done)?btn('Закрыть смену →','closeDay()','full primary'):'')+
+ (!state.audit&&clues().length>=2?btn('Проверить рассылку','audit()','full'):'')+
+ '<div class="slip"><em>'+time(state.events[0].at)+' · Событие</em><p>'+state.events[0].text+'</p></div>'
+}
+function floorHtml(){
+ let labels=Object.entries(stations).filter(([n,a])=>a[2]&&n!=14).map(([n,[x,y,t,a,b]])=>
+ '<button class="door '+(state.trip?.room==n?'target':'')+'" style="left:'+a/11+'%;top:'+b/6.19+'%" onclick="walkRoom('+n+')">'+t+'</button>').join('')
+ return '<div class="shiftGrid"><div class="mapBox"><div class="viewport"><div class="board"><img src="art/floor.webp" alt="План клиники"><canvas width="2200" height="1238"></canvas>'+labels+'</div></div><nav class="lens">'+btn('−','resizeFloor(-.2)')+btn('◎ Анна','focusOn(0)')+btn('+','resizeFloor(.2)')+btn('Метки','toggleSigns()')+'</nav></div><aside class="panel rail">'+queue()+'</aside></div>'
+}
+function focusOn(id){focusId=id;followCam=true;centerUnit()}
+function walkRoom(n){if(!state.trip){keys.clear();focusOn(0);go(hero,stations[n])}}
+function selectUnit(id){
+ if(id>=7)return chart(id-7)
+ modal(cast[id][0],'<p>'+cast[id][1]+'</p><p>'+statusOf(units[id])+'</p>'+btn('Показать на плане','pop.close();focusOn('+id+')','primary'))
+}
+const shades=['#4b6675','#bb6749','#917d74','#5c5651','#407c77','#63564a','#985343','#525065']
+cast.splice(7,5,...patients.map((a,i)=>[a.name,'Пациент',shades[i],['#a4a095','#884d31','#d6caba','#533329','#372726','#ad9984','#573833','#412e25'][i],[4]]))
+function mountFloor(){
+ scene='map';s={tour:true};initFloor()
+ units.splice(7)
+ for(let u of units)if(state.positions[u.id])u.p=state.positions[u.id]
+ let trip=state.trip
+ for(let i of agenda){
+  if(arrivals[i]>state.minute||done(i))continue
+  let r=state.records[i],id=7+i,spot=r?.room??(i===6?3:i===2?20:4)
+  let pos=xy(nearest(...stations[spot]))
+  if(!r&&scheduled(i)&&i!==2)pos=xy(nearest(...[[175,455],[255,415],null,[105,505],[350,385],null,null,[410,390]][i]))
+  units.push({id,p:state.positions[id]||pos,route:[],stationary:true,phase:i,face:1,dy:0,female:[1,2,4,6].includes(i),label:status(i)})
+ }
+ if(trip){
+  let patient=units.find(u=>u.id===7+state.id),to=stations[trip.room]
+  focusId=units.indexOf(patient)
+  let group=[hero,patient];if(trip.staff)group.push(units[trip.staff])
+  group.forEach((u,j)=>{
+   u.stationary=true;u.speed=210;u.label=j===1?'На приём':'В пути'
+   go(u,[to[0]+[0,23,-23][j],to[1]])
+  })
+ }
+ bindFloor(()=>{
+  if(trip&&units.every(u=>!u.stationary||!u.route.length)){finishTrip();return true}
+ })
+}
+function finishTrip(){
+ if(!state.trip)return
+ for(let u of units)if(u.stationary&&u.route.length)u.p=u.route.at(-1)
+ remember();arrive()
+}
+function remember(){if(scene==='map')for(let u of units)state.positions[u.id]=u.p.slice()}
+function closeDay(){
+ if(!agenda.every(done))return
+ if(state.minute<1080)advance(1080)
+ state.id=null
+ phase('report')
+}
+function dayReport(){
+ let stats=agenda.map(i=>state.records[i]),waits=agenda.filter(scheduled).map(i=>state.records[i].start-arrivals[i])
+ return '<div class="layout"><article class="panel"><small>Москва · 26 ноября 2032 / '+time(state.minute)+'</small><h1>Смена закрыта</h1><p>Виктор передан в стационар. У Светланы восстановлено кровообращение. Исход реанимации задан учебным сценарием.</p>'+
+ agenda.map(i=>btn(time(state.records[i].start)+'　'+nameOf(i)+'<br><small>'+state.records[i].owner+'</small>','chart('+i+')','full')).join('')+'</article>'+
+ '<aside class="receipt"><em>Анна Соколова · 08 / 08</em><h2>Итоги дня</h2>Среднее ожидание · '+Math.round(waits.reduce((a,b)=>a+b)/waits.length)+' мин<br>Самое долгое · '+Math.max(...waits)+' мин<hr>Передачи специалистам · '+stats.filter(r=>r.accepted).length+'<br>Прервано и продолжено · '+state.stops+'<br>Подстраховка при СЛР · '+state.urgent.filter(a=>a.k).length+' / 3<hr>Обещано звонков · '+stats.filter(r=>r.promised).length+'<br>Переработка · '+(state.minute-1080)+' мин<hr>'+btn(state.audit?'К контрольным звонкам':'Проверить рассылку →','epilogue()','primary full')+btn('Журнал дня','notifications()','full')+btn('Начать заново','restartShift()','full')+'</aside></div>'
+}
+function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
+function guide(){
+ modal('Одна смена','<p>До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
+}
+function renderShift(scroll){
+ remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
+ let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
+ desk.className=map?'onFloor':''
+ let content=map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ desk.innerHTML='<header><a href="./index.html">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
+ (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
+ '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Правила','guide()','quiet')+
+ '</header><section>'+content+'</section><footer>'+(stored?'Автосохранение в браузере':'Сохранение недоступно')+' · Вымышленные случаи · Учебная игра, не руководство по лечению</footer>'
+ if(map)mountFloor()
+ if(scroll)scrollTo(0,0)
+}
+render()

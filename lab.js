@@ -7,7 +7,8 @@ base.width=base.height=size
 const bc=base.getContext('2d'),P={},sliders={},select=(selector,i)=>document.querySelectorAll(selector).forEach((el,k)=>el.classList.toggle('on',k===i))
 let mode=0,side=-1,level=1,hidden=false,transparent=false,reverse=false,moveTip=false,snapshot,shown=false,deposit=null,flowId,prev='',queued=false,world
 const names=['L3–L4','L4–L5','L5–S1'],centres=[[0,29,0],[0,0,0],[0,-34,10],[0,-94,33]]
-const center=()=>lesson92?V(...lesson92.origin):V(...centres[mode===2?3:level])
+let exam93=null
+const center=()=>exam93?V(...exam93.origin):lesson92?V(...lesson92.origin):V(...centres[mode===2?3:level])
 function slider(parent,key,title,min,max,start,unit='°'){
  const label=document.createElement('label'),o=document.createElement('output'),el=document.createElement('input')
  label.append(title,o);el.type='range';el.min=min;el.max=max;if(['x','y'].includes(key))el.step=.01;el.setAttribute('aria-label',title);$(parent).append(label,el)
@@ -135,7 +136,7 @@ function draw(){
 }
 function render(filmOnly=false){
  queued=false
- const {project}=projector(),key=[P.yaw,P.pitch,P.roll,P.trans,P.shift,P.field,level,mode,reverse].join()
+ const {project}=projector(),key=[P.yaw,P.pitch,P.roll,P.trans,P.shift,P.field,level,mode,reverse,...center().toArray()].join()
  if(prev!==key){expose(project);prev=key}
  ctx.drawImage(base,0,0)
  $('ghost').classList.toggle('on',transparent&&ghost91)
@@ -145,7 +146,7 @@ function render(filmOnly=false){
  ctx.lineCap='round';ctx.lineJoin='round'
  if(subtract91&&cloud){ctx.fillStyle=reverse?'#202328':'#d8dbdc';ctx.fillRect(0,0,size,size)}
  evolve();inkFilm(project)
- drawDepth()
+ if(!exam93)drawDepth()
  if(!hidden&&surfaceOK&&!(subtract91&&cloud)){
  let [x,y]=project(...point().toArray()),[a,b]=project(...point().addScaledVector(shaft(),150).toArray())
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=reverse?'#fff':'#161518';ctx.lineWidth=Math.max(2,1.25*size/P.field);ctx.stroke()
@@ -163,7 +164,7 @@ function render(filmOnly=false){
  $('degrees').textContent=P.yaw+'° / '+P.pitch+'°'
  $('info').textContent=shown?'Снимок · '+snapshot.label:'Дуга '+P.yaw+'°   /   Наклон '+P.pitch+'°'
  $('state').textContent=P.fill?P.fill+'%':'Готов'
- if(!lesson92&&snapshot&&snapshot.axis.angleTo(projector().Z)>rad*15&&snapshot.axis.angleTo(projector().Z)<rad*165&&shown){
+ if(!exam93&&!lesson92&&snapshot&&snapshot.axis.angleTo(projector().Z)>rad*15&&snapshot.axis.angleTo(projector().Z)<rad*165&&shown){
  $('quest').textContent='Сравнение выполнено. Разные проекции помогают увидеть смещение по глубине. Это не оценка положения иглы.'
  $('finish').hidden=parent===window
  }

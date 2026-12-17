@@ -1,8 +1,10 @@
 <!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAIN CLINIC • Рентген-операционная</title>
-<link rel="stylesheet" href="lab.css?v=092">
-<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.2</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
+<link rel="stylesheet" href="lab.css?v=093">
+<header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.3</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
 <main>
-<div class="school"><strong>Уроки С-дуги</strong><select id="lesson" aria-label="Выбор урока"><option value="">Свободный режим</option></select><button id="switchSide" hidden>Справа</button><button id="exitLesson" hidden>К свободному режиму</button></div>
+<div class="school"><strong>Уроки С-дуги</strong><select id="lesson" aria-label="Выбор урока"><option value="">Свободный режим</option></select><button id="switchSide" hidden>Справа</button><button id="exitLesson" hidden>К свободному режиму</button><button class="primary" id="examOpen">Экзамен</button></div>
+<section hidden id="ticket"><h2>Экзамен <span id="examName"></span><button id="leaveExam">Выйти</button></h2>
+<p>Воспроизведите учебную позицию. Сохраните две разные проекции с неизменным положением иглы и завершите контрастирование. Баллы относятся только к цифровому фантому.</p></section>
 <div class="modes"><button>01 &nbsp; Трансфораминальная блокада</button><button>02 &nbsp; Фасеточный сустав</button><button>03 &nbsp; Крестцово-подвздошный сустав</button></div>
 <div class="grid">
 <section><h2>Операционная <em>3D</em></h2>
@@ -16,7 +18,7 @@
 </section>
 <section class="monitor"><h2>Проекция <em id="level"></em></h2>
 <div class="screen"><canvas width="580" height="580" id="film"></canvas><small id="info"></small></div>
-<div id="teach" hidden></div><div class="lessonWarning">Углы и глубина заданы для фантома. Сосудистое распространение не моделируется.</div><div id="depthbox">
+<div id="examDock" hidden><div class="row"><button id="save93">Снять кадр</button><button id="submit93" class="primary">Сдать попытку</button></div><small id="count93" role="status"></small></div><div id="teach" hidden></div><div class="lessonWarning">Углы и глубина заданы для фантома. Сосудистое распространение не моделируется.</div><div id="depthbox">
 <div class="read"><b>Разрез по оси</b><button id="fastSide">Боковая</button><button id="fastInject">Контраст</button><button id="fine">Точный ход</button></div>
 <canvas id="cut" width="720" height="190" aria-label="Продольный разрез модели. Тяните вправо для продвижения иглы"></canvas>
 <div class="legend">Тяните по разрезу　← назад　·　вперёд →</div>
@@ -60,4 +62,11 @@
 <em id="reviewName"></em><div class="trio92"><div>Начало · прямая<canvas width="580" height="580" id="early92"></canvas></div><div>Поздняя · прямая<canvas width="580" height="580" id="late92"></canvas></div><div>Поздняя · боковая<canvas width="580" height="580" id="side92"></canvas></div></div>
 <div id="answers92"></div><details><summary>Объяснение и ограничения</summary><p id="pattern92"></p><p>Условные фазы и распределение на фантоме. Внутрисосудистый и интратекальный компоненты не воспроизводятся.</p>
 <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12002863/">IPSIS · 2025 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/">Рентгенограммы · рис. 2–6 ↗</a> · <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5406725/">S1 · рис. 2 ↗</a> · <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/10512224/">КПС ↗</a></details></dialog>
-<script src="tissue.js?v=092"></script><script src="lab.js?v=092"></script><script src="depth.js?v=092"></script><script src="flow.js?v=092"></script><script src="anatomy.js?v=092"></script><script src="lessons.js?v=092"></script><script>setup91();boot09();setup92()</script></html>
+<script src="tissue.js?v=093"></script><script src="lab.js?v=093"></script><script src="depth.js?v=093"></script><script src="flow.js?v=093"></script><script src="anatomy.js?v=093"></script><script src="lessons.js?v=093"></script><dialog id="choose93"><h2>Экзамен · С-дуга <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
+<p>Выберите задание. Атлас, разрез и подсказки будут скрыты. Разбор откроется после сдачи.</p>
+<label for="case93">Процедура</label><select id="case93"></select>
+<label for="side93">Сторона</label><select id="side93"><option value="-1">Справа</option><option value="1">Слева</option></select><p id="best93"></p>
+<div class="row"><button id="random93">Случайный билет</button><button class="primary" id="begin93">Начать экзамен</button></div></dialog>
+<dialog id="result93" aria-label="Разбор экзамена"><h2>Разбор <em id="grade93"></em></h2><div id="details93"></div>
+<div class="row"><button id="again93" class="primary">Новая попытка</button><button id="learn93">Посмотреть урок</button><button id="exit93">Выйти</button></div><button hidden id="pass93">Завершить практикум</button></dialog>
+<script src="exam.js?v=093"></script><script>setup91();boot09();setup92();setup93()</script></html>

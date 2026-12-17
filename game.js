@@ -17,7 +17,7 @@ function popup(title,body,tag='Клиника боли'){D.className='';D.innerH
 function toast(v){message=v;let el=$('toast');if(el)el.remove();G.querySelector('.stage').insertAdjacentHTML('beforeend','<span id="toast">'+v+'</span>');setTimeout(()=>{if(message===v)$('toast')?.remove()},3100)}
 function launchScreen(){
 if(s?.tour)s=null;D.close();scene='title';let stored=load()
-G.innerHTML='<div class="stage start"><div class="frame"><img src="art/1.webp"></div><div class="mast"><small>POCUS MOSCOW GAMES</small><h1>КЛИНИКА<br>БОЛИ</h1><p>У каждого обещания есть цена</p><div class="fine">МОСКВА &nbsp; / &nbsp; НОЯБРЬ 2032</div>'+PC96.bar(true)+((s||stored)?btn('Продолжить · '+times[(s||stored).step]+icon('arrow'),'resume()','active'):'')+btn('Одна смена · 8 пациентов','startShift()','active')+btn('Глава 02 · Чужая подпись','casesPage()')+btn('Глава 01 · Новая смена '+icon('play'),'begin()',(s||stored)?'':'active')+btn('Практикум · полный случай','arm(true)')+btn('Рентген-операционная · 3D','arm()')+btn('Свободная прогулка','tour()')+'<div class="fine">Учебная игра для врачей. Вымышленные случаи. Не руководство по лечению.</div></div></div>'
+G.innerHTML='<div class="stage start"><div class="frame"><img src="art/1.webp"></div><div class="mast"><small>POCUS MOSCOW GAMES</small><h1>КЛИНИКА<br>БОЛИ</h1><p>У каждого обещания есть цена</p><div class="fine">МОСКВА &nbsp; / &nbsp; НОЯБРЬ 2032</div>'+PC96.bar(true)+((s||stored)?btn('Продолжить · '+times[(s||stored).step]+icon('arrow'),'resume()','active'):'')+btn('Одна смена · 8 пациентов　/　RPG','startShift()','active')+btn('Глава 02 · Чужая подпись','casesPage()')+btn('Глава 01 · Новая смена '+icon('play'),'begin()',(s||stored)?'':'active')+btn('Практикум · полный случай','arm(true)')+btn('Рентген-операционная · 3D','arm()')+btn('Свободная прогулка','tour()')+'<div class="fine">Учебная игра для врачей. Вымышленные случаи. Не руководство по лечению.</div></div></div>'
 }
 function help(){PC96.open()}
 function begin(){if(s||load())return popup('Начать заново?','Новая смена заменит текущее сохранение.'+btn('Да, начать новую смену','start()')+btn('Вернуться','D.close()'));start()}
@@ -123,5 +123,5 @@ document.addEventListener('keydown',e=>{if(document.querySelector("dialog[open]"
 matchMedia('(max-aspect-ratio:5/4)').addEventListener('change',()=>{if(scene==='title')return;if(scene==='map')return map();if(scene==='end')return end();let a=G.querySelector('.frame');if(a)a.outerHTML=art(scene)})
 launchScreen()
 
-function startShift(){location.href='shift.html?v=096'}
+function startShift(){location.href='shift.html?v=097'}
 function casesPage(){location.href='cases.html?v=096'}

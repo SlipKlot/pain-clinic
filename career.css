@@ -1,0 +1,33 @@
+header .careerButton97{border-color:#bb985c;color:#ffcf87}
+.rail97,.goal97,.hero97,.event97{background:linear-gradient(120deg,#17282d,#0e1c22);border:1px solid #546d6b;border-radius:6px;margin:10px 0;padding:12px}
+.rail97{padding:10px;margin:9px 0}
+.rail97 .profile97{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;background:none;border:0;box-shadow:none;padding:0;color:var(--mint);font-size:16px}
+.profile97 b,.goal97 b{color:var(--warm);font-weight:400}
+.rail97 button.full{padding:6px 4px;margin-bottom:0;font-size:15px}
+.duo97{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 15px}
+.meter97{margin:9px 0 4px;font:15px/1.28 Os,sans-serif}
+.meter97 div{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+.meter97 b{font:14px monospace;color:#87e1cf}
+.meter97 progress{display:block;width:100%;height:6px;border:0;border-radius:3px;overflow:hidden;margin-top:5px;background:#374447;appearance:none;accent-color:#68c9b7;--tone:#68c9b7}
+.meter97 progress::-webkit-progress-bar{background:#384649}
+.meter97 progress::-webkit-progress-value{background:var(--tone)}
+.meter97 progress::-moz-progress-bar{background:var(--tone)}
+.hot97 progress{--tone:#ec9358}
+.hot97 b{color:#ffb46c}
+#pop.career97{width:min(750px,95vw);padding:clamp(12px,2.3vw,26px);overscroll-behavior:contain}
+.career97 .flex h2{margin:0}
+.nav97{margin:15px 0;gap:5px;display:flex;flex-wrap:wrap}
+.nav97 button{flex:1;padding:8px 10px;font-size:16px}
+.career97 h3{color:#f3c47e}
+.career97 p{font-size:15px;line-height:1.48;color:#c9dbd8;margin:8px 0}
+.career97 .hero97{padding:17px;background:linear-gradient(105deg,#143d40,#15272e)}
+.hero97 h2,.event97 h2{margin:.24em 0}
+.item97{border-top:1px solid #546269;padding:11px 0}
+.item97 b{font:19px Os,sans-serif;color:#ffda9b}
+.item97 .quiet{font-size:15px}
+.event97{border-left:4px solid #e7a74a;padding:16px}
+.event97 button{text-align:left}
+.event97 button small{font-size:12px;letter-spacing:.02em;text-transform:none}
+.report97,.outcome97{margin:12px 0;border-left:4px solid #dbaf6d}
+.trust97{color:var(--mint)}
+@media(max-width:550px){.nav97 button{flex:1 1 28%;padding:7px 4px}.career97 .duo97{grid-template-columns:1fr}.goal97 button{display:block;margin-top:4px;width:100%}.career97 .flex h2{font-size:22px}.meter97{font-size:14px}}

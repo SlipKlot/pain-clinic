@@ -11,14 +11,15 @@ const waiting=()=>agenda.filter(i=>scheduled(i)&&arrivals[i]<=state.minute&&!don
 const unfinished=()=>agenda.find(i=>scheduled(i)&&state.records[i]?.start&&!done(i))
 const current=()=>state.records[state.id]
 function log(text){state.events.unshift({at:state.minute,text});state.unread++}
-function newDay(){
+function newDay(base,ids){
  scene=""
  state={...blank(),minute:465,coverage:[5],reserve:[25],events:[],unread:0,positions:{},stops:0}
+ Career.newRun(base,ids)
  log('Анна на смене. Первый приём в 08:30. Регистрация откроется до начала приёма.')
 }
 if(!state.minute)newDay()
 function restartShift(){
- modal('Начать день заново?', '<p>Записи этой смены будут удалены. Обе сюжетные главы сохранятся.</p>'+btn('Начать заново','newDay();render()','warn'))
+ modal('Начать день заново?', '<p>Записи и изменения этого цикла будут удалены. Карьера вернётся к началу цикла. Обе сюжетные главы сохранятся.</p>'+btn('Начать заново','Career.restart()','warn'))
 }
 function status(i){
  let r=state.records[i]
@@ -94,7 +95,7 @@ function chart(i){
  let action=state.id===i&&state.phase==='visit'&&scheduled(i)?btn('Карта боли и осмотр','open07()','full primary'):active&&scheduled(i)&&!done(i)&&state.minute>=arrivals[i]?
  (r?btn('Продолжить приём','resumeCase('+i+')','primary full'):btn(i===2?'Подойти в холл':'Вызвать на приём','invite('+i+')','primary full',unfinished()!=null)):''
  modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+orders08(i)+meeting08(i)+sheet07(i)+
- '<div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Цель пациента</b>'+a.goal+'</div>'+
+ '<p class="trust97">Доверие · '+state.rpg.trust[i]+'/100</p><div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Цель пациента</b>'+a.goal+'</div>'+
  (r?'<p>Начало · '+time(r.start)+(r.end?'　Завершение · '+time(r.end):'')+'</p>'+
  r.facts.map(k=>'<div class="fact"><b>'+(r.evidence?.includes(k)?'✓ ':'')+a.facts[k][0]+'</b>'+a.facts[k][1]+'</div>').join('')+
  (r.consult?'<p>'+a.colleague+' · '+a.opinion+'</p>':'')+
@@ -153,7 +154,7 @@ function queue(){
  (next?btn('Далее · '+time(next)+' →','skip('+next+')',w.length||open!=null?'full':'primary full'):'')+
  (agenda.every(done)?btn('Закрыть смену →','closeDay()','full primary'):'')+
  (!state.audit&&clues().length>=2?btn('Проверить рассылку','audit()','full'):'')+
- btn('С-дуга · учебная модель','training09()','full')+'<div class="slip"><em>'+time(state.events[0].at)+' · Событие</em><p>'+state.events[0].text+'</p></div>'
+ Career.rail()+btn('С-дуга · учебная модель','training09()','full')+'<div class="slip"><em>'+time(state.events[0].at)+' · Событие</em><p>'+state.events[0].text+'</p></div>'
 }
 function floorHtml(){
  let labels=Object.entries(stations).filter(([n,a])=>a[2]&&n!=14).map(([n,[x,y,t,a,b]])=>
@@ -161,10 +162,10 @@ function floorHtml(){
  return '<div class="shiftGrid"><div class="mapBox"><div class="viewport"><div class="board"><img src="art/floor.webp" alt="План клиники"><canvas width="2200" height="1238"></canvas>'+labels+'</div></div><nav class="lens">'+btn('−','resizeFloor(-.2)')+btn('◎ Анна','focusOn(0)')+btn('+','resizeFloor(.2)')+btn('Метки','toggleSigns()')+'</nav></div><aside class="panel rail">'+queue()+'</aside></div>'
 }
 function focusOn(id){focusId=id;followCam=true;centerUnit()}
-function walkRoom(n){if(!state.trip){keys.clear();focusOn(0);go(hero,stations[n]);if(n===10)training09()}}
+function walkRoom(n){if(!state.trip){keys.clear();focusOn(0);go(hero,stations[n]);if(n===10)training09();else if(n===5)Career.open('story')}}
 function selectUnit(id){
  if(id>=7)return chart(id-7)
- modal(cast[id][0],'<p>'+cast[id][1]+'</p><p>'+statusOf(units[id])+'</p>'+btn('Показать на плане','pop.close();focusOn('+id+')','primary'))
+ modal(cast[id][0],'<p>'+cast[id][1]+'</p><p>'+statusOf(units[id])+'</p>'+(id?'<p>Отношения · '+state.rpg.team[id]+'/100</p>'+btn('Команда',"Career.open(\'team\')",'full'):'')+btn('Показать на плане','pop.close();focusOn('+id+')','primary'))
 }
 const shades=['#4b6675','#bb6749','#917d74','#5c5651','#407c77','#63564a','#985343','#525065']
 cast.splice(7,5,...patients.map((a,i)=>[a.name,'Пациент',shades[i],['#a4a095','#884d31','#d6caba','#533329','#372726','#ad9984','#573833','#412e25'][i],[4]]))
@@ -214,7 +215,7 @@ function dayReport(){
 function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
 function guide(){PC96.open()}
 function renderShift(scroll){
- remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
+ remember();cancelAnimationFrame(frameId);scene='';pop.close();Career.tick();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
  let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
@@ -224,15 +225,17 @@ function renderShift(scroll){
   content=btn('Тесты и консилиум'+(count?' · готово '+count:''),"phase('lab')",count?'full warn':'full')+content
  }
  if(state.phase==='visit'&&scheduled(state.id))content+=btn('Практикум на фантоме · С-дуга','training09()','full')
- if(state.phase==='outcome')content=compare07(state.id)+content
- if(state.phase==='end')content+=agenda.map(compare07).join('')
+ if(state.phase==='outcome')content=Career.outcome(state.id)+compare07(state.id)+content
+ if(state.phase==='end')content=Career.report(true)+content+agenda.map(compare07).join('')
+ if(state.phase==='report')content+=Career.report(false)
+ if(state.phase==='visit'&&scheduled(state.id))content=Career.goalCard()+content
  if(state.phase==='plan'&&scheduled(state.id)){
   let h=current().sheet?.history.at(-1)
   content=btn(h?'Рабочая версия · '+files07[state.id].ideas[h.k]+'　/　Изменить':'Открыть осмотр и гипотезы','open07(3)','full')+content
  }
- desk.innerHTML='<header><a href="./index.html?v=096">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
+ desk.innerHTML='<header><a href="./index.html?v=097">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
  (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
- '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Кабинет врача','tools08()','quiet')+PC96.bar()+
+ '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Карьера'+(Career.available().length?' •':''),'Career.open()','quiet careerButton97')+btn('Кабинет врача','tools08()','quiet')+PC96.bar()+
  '</header><section>'+content+'</section><footer>'+(stored?'Автосохранение в браузере':'Сохранение недоступно')+' · Вымышленные случаи · Учебная игра, не руководство по лечению</footer>'
  if(map)mountFloor()
  if(scroll)scrollTo(0,0)

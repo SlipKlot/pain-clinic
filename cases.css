@@ -32,12 +32,14 @@ p{margin:9px 0 14px}.muted,footer{color:#b3c1c2;font-size:14px}footer{text-align
 .choice em{font-size:16px}.report{border-bottom:1px solid var(--line);padding:12px 0;margin:0 0 9px}
 .report summary{cursor:pointer;font:20px Os}.report .face{width:60px}
 .strip{padding:12px;background:#0b191f;color:#bdf6e8;border-left:3px solid #81e2d4}
-video{width:100%;border-radius:5px;display:block;margin:15px 0}
+
 .screen{background:#08171b;padding:17px;margin-bottom:16px;border:1px solid #52746e}
 .screen .status{font:23px Os;color:#ffbe86}.screen .ok{color:var(--mint)}
 .screen svg{width:100%;height:60px;stroke:var(--mint);stroke-width:2;fill:none}
-#pop.film{width:min(920px,96vw)}.intro{max-width:800px}.receipt p{overflow-wrap:anywhere}
+.intro{max-width:800px}.receipt p{overflow-wrap:anywhere}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}.case{grid-template-columns:27% 1fr}.case .receipt{grid-column:1/-1}.panel{padding:16px}.case .portrait{padding:10px}header{gap:7px}header small{font-size:11px}}
 @media(max-width:700px){main{width:94%;padding-top:8px}.cards,.case{grid-template-columns:1fr}.case .portrait{display:grid;grid-template-columns:95px 1fr;gap:12px;align-items:center}.portrait .face.big{margin:0}.case .portrait h2{font-size:22px;margin:0}.portrait .muted{margin:5px 0}.card{grid-template-columns:104px auto}.card .meta{padding:9px;gap:4px}.card .meta strong{font-size:20px}.card .meta span{font-size:13px}.card .face{margin:auto}.layout{gap:10px}header{padding:10px}header small{order:4;width:100%}header a{font-size:17px;margin-right:auto}.choice{font-size:16px;padding:11px}section{margin:10px 0}.quote{font-size:19px}.quiet{padding:6px 9px}.panel{padding:14px}.receipt{transform:none}.case .portrait button{margin:3px 0}}
 .panel a{color:var(--mint)}.panel summary{cursor:pointer}.intro{margin:auto}
-.clip{display:flex;align-items:center;gap:12px}.clip .face{width:58px;flex:none}
+.dossierLink{display:flex;align-items:center;gap:12px}.dossierLink .face{width:58px;flex:none}
+
+.dossier{display:flex;align-items:center;gap:18px;margin:14px 0 20px}.dossier .face{width:min(40%,180px);flex:none}.dossier h3{font-size:clamp(21px,5vw,31px)}

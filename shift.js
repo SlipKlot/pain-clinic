@@ -14,7 +14,7 @@ function log(text){state.events.unshift({at:state.minute,text});state.unread++}
 function newDay(){
  scene=""
  state={...blank(),minute:465,coverage:[5],reserve:[25],events:[],unread:0,positions:{},stops:0}
- log('Анна на смене. Первый приём в 08:30. Нажмите «Далее», чтобы дождаться регистрации.')
+ log('Анна на смене. Первый приём в 08:30. Регистрация откроется до начала приёма.')
 }
 if(!state.minute)newDay()
 function restartShift(){
@@ -161,7 +161,7 @@ function floorHtml(){
  return '<div class="shiftGrid"><div class="mapBox"><div class="viewport"><div class="board"><img src="art/floor.webp" alt="План клиники"><canvas width="2200" height="1238"></canvas>'+labels+'</div></div><nav class="lens">'+btn('−','resizeFloor(-.2)')+btn('◎ Анна','focusOn(0)')+btn('+','resizeFloor(.2)')+btn('Метки','toggleSigns()')+'</nav></div><aside class="panel rail">'+queue()+'</aside></div>'
 }
 function focusOn(id){focusId=id;followCam=true;centerUnit()}
-function walkRoom(n){if(!state.trip){keys.clear();focusOn(0);go(hero,stations[n])}}
+function walkRoom(n){if(!state.trip){keys.clear();focusOn(0);go(hero,stations[n]);if(n===10)training09()}}
 function selectUnit(id){
  if(id>=7)return chart(id-7)
  modal(cast[id][0],'<p>'+cast[id][1]+'</p><p>'+statusOf(units[id])+'</p>'+btn('Показать на плане','pop.close();focusOn('+id+')','primary'))
@@ -212,9 +212,7 @@ function dayReport(){
  '<aside class="receipt"><em>Анна Соколова · 08 / 08</em><h2>Итоги дня</h2>Среднее ожидание · '+Math.round(waits.reduce((a,b)=>a+b)/waits.length)+' мин<br>Самое долгое · '+Math.max(...waits)+' мин<hr>Передачи специалистам · '+stats.filter(r=>r.accepted).length+'<br>Прервано и продолжено · '+state.stops+'<br>Подстраховка при СЛР · '+state.urgent.filter(a=>a.k).length+' / 3<hr>Обещано звонков · '+stats.filter(r=>r.promised).length+'<br>Переработка · '+(state.minute-1080)+' мин<hr>'+btn(state.audit?'К контрольным звонкам':'Проверить рассылку →','epilogue()','primary full')+btn('Журнал дня','notifications()','full')+btn('Начать заново','restartShift()','full')+'</aside></div>'
 }
 function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
-function guide(){
- modal('Одна смена','<p>Версия 0.9 · В кабинете врача доступны атлас, учебные снимки и навыки. На приёме откройте «Тесты и консилиум», отправьте запрос и изучите результат до решения. На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
-}
+function guide(){PC96.open()}
 function renderShift(scroll){
  remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
@@ -232,9 +230,9 @@ function renderShift(scroll){
   let h=current().sheet?.history.at(-1)
   content=btn(h?'Рабочая версия · '+files07[state.id].ideas[h.k]+'　/　Изменить':'Открыть осмотр и гипотезы','open07(3)','full')+content
  }
- desk.innerHTML='<header><a href="./index.html">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
+ desk.innerHTML='<header><a href="./index.html?v=096">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
  (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
- '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Кабинет врача','tools08()','quiet')+btn('Правила','guide()','quiet')+
+ '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Кабинет врача','tools08()','quiet')+PC96.bar()+
  '</header><section>'+content+'</section><footer>'+(stored?'Автосохранение в браузере':'Сохранение недоступно')+' · Вымышленные случаи · Учебная игра, не руководство по лечению</footer>'
  if(map)mountFloor()
  if(scroll)scrollTo(0,0)
@@ -258,7 +256,7 @@ function launch09(full=false){
  state.practice??={visits:0,passed:0}
  state.practice.visits++
  log('Практикум на фантоме · 10 мин');render(false)
- modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=095'+(full?'&amp;practice=choose':'')+'" ></iframe>','room09')
+ modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=096'+(full?'&amp;practice=choose':'')+'" ></iframe>','room09')
 }
 addEventListener('message',e=>{
  const f=pop.querySelector('#sim09')

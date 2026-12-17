@@ -1,0 +1,48 @@
+.bar96,.switch96,#tabs96,.head96{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bar96{margin:0}
+.bar96 button,#manual96 button,#tip96 button,header #mode96{font:15px/1.2 Os,Arial,sans-serif;letter-spacing:.02em;cursor:pointer;padding:8px 12px;color:#efe7d4;border:1px solid #647471;background:linear-gradient(#354348,#19272b);border-radius:4px;min-height:36px}
+.bar96 button:hover,#manual96 button:hover,#tip96 button:hover{border-color:#eeb36c}
+.bar96 [aria-pressed=true],#manual96 [aria-pressed=true]{background:#19413f;border-color:#71d9c8;color:#a1f4df;box-shadow:inset 0 -2px #6ad4c3}
+.bar96 .rules96{color:#f5cd8c}
+#manual96{width:min(720px,94vw);max-width:94vw;max-height:90dvh;overscroll-behavior:contain;overflow:auto;margin:auto;padding:clamp(14px,3vw,28px);font:16px/1.5 Arial,sans-serif;border:1px solid #937953;border-radius:8px;color:#f2e9d6;background:linear-gradient(145deg,#223439,#111b20);box-shadow:0 18px 60px #0009;box-sizing:border-box}
+#manual96::backdrop{background:#030b10cb}
+#manual96 .head96{justify-content:space-between;font:13px monospace;color:#8cd5c9;letter-spacing:.06em}
+#manual96 h2{font:24px/1.15 Os,Arial,sans-serif;letter-spacing:.02em;text-transform:none;margin:12px 0;border:0;padding:0}
+#manual96 p{font:15px/1.48 Arial,sans-serif;color:#d4dfdc;margin:10px 0}
+#manual96 .switch96 button{flex:1;font-size:17px}
+#search96{width:100%;height:42px;background:#101c21;border:1px solid #617471;border-radius:4px;padding:9px 12px;color:#fff;font:16px Arial;box-sizing:border-box;margin:0 0 10px}
+#tabs96 button{flex:auto}
+#entries96{margin-top:13px;background:#f0e6d1;color:#202f34;padding:3px 16px;border-radius:4px}
+#entries96 details{border-bottom:1px dashed #ab9d89}
+#entries96 details:last-child{border:0}
+#entries96 summary{font:17px/1.35 Os,Arial;cursor:pointer;padding:12px 0;color:#25363a}
+#entries96 details[open] summary{color:#13655c}
+#manual96 #entries96 p{margin:0;padding:2px 0 14px;color:#23363c}
+#manual96 #restart96{color:#ffbd98;margin-top:18px}
+#tip96{box-sizing:border-box;position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:990;width:min(365px,calc(100vw - 28px));max-height:45dvh;overflow:auto;text-align:left;padding:12px 42px 12px 15px;color:#102629;background:linear-gradient(100deg,#eee1c6,#fff2da);border-left:5px solid #469a90;border-radius:6px;box-shadow:0 8px 30px #0009;font:15px/1.38 Arial,sans-serif}
+#tip96.above96{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+#tip96 b{display:block;text-transform:uppercase;letter-spacing:.08em;font:15px Os;color:#155c57;margin-bottom:3px}
+#tip96 #dismiss96{position:absolute;right:3px;top:3px;background:none;border:0;color:#2d3638;font:26px Arial;padding:0;width:36px}
+#tip96 #find96{margin-top:8px;min-height:30px;padding:4px 10px}
+.next96{outline:2px solid #ffbd65!important;outline-offset:2px}
+.onlyHard96,[data-level=hard] .faq96,[data-level=hard] .instruction96,[data-level=hard] #guide95,#tip96[hidden],#tip96 [hidden]{display:none!important}
+[data-level=hard] .onlyHard96{display:inline!important}
+[data-level=hard] .door.target:not(:hover){background:#1c2b30;border-color:#a28e70;box-shadow:none;color:#fff3df}
+.stage.start .mast{gap:clamp(4px,.7cqw,11px);padding-block:14px}
+.stage.start .mast h1{font-size:6.4cqw}
+.stage.start .mast .btn{min-width:clamp(220px,26cqw,440px);font-size:clamp(15px,1.45cqw,23px);padding-block:.55cqw}
+.mast .bar96 button{font-size:clamp(14px,1.18cqw,20px)}
+.mast .bar96{margin-block:3px}
+#modal .bar96{margin-top:8px}
+#modal .bar96 button{width:100%}
+@media(max-aspect-ratio:5/4){
+.stage.start .mast{gap:clamp(6px,1.1dvh,13px);padding:20px 6%}
+.stage.start .mast h1{font-size:min(14vw,9dvh)}
+.stage.start .mast .btn{padding-block:9px;min-width:min(100%,300px);font-size:18px}
+.stage.start .mast .bar96 button{padding:7px 9px;font-size:15px}
+.stage.start .mast p{font-size:clamp(17px,4.9vw,26px)}
+}
+@media(max-width:500px){.bar96 button,#manual96 button,header #mode96{padding:6px 9px;font-size:14px}#tip96{font-size:14px}#entries96{padding:2px 10px}#manual96 .head96{font-size:11px}#manual96 #tabs96 button{font-size:14px}#tip96:not(.above96){bottom:max(10px,env(safe-area-inset-bottom))}}
+.mapSlip96{display:contents}
+[data-level=hard] .mapSlip96{display:none}
+.cue96:not([hidden]){margin:7px 0;padding:8px 11px;background:#112627;border-left:3px solid #6ad4c3;color:#b1eee0;font:14px/1.35 Arial,sans-serif}

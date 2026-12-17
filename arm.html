@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAIN CLINIC • Рентген-операционная</title>
 <link rel="stylesheet" href="lab.css?v=095">
-<link rel="stylesheet" href="contrast.css?v=095"><header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.5</span><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
+<link rel="stylesheet" href="contrast.css?v=095"><header><strong>PAIN CLINIC</strong><span>РЕНТГЕН-ОПЕРАЦИОННАЯ &nbsp; / &nbsp; 0.9.6</span><button id="mode96" onclick="PC96.open()">Режим</button><button id="reference">Снимки</button><button id="help">О модели</button><button id="reset">Сброс</button></header>
 <main>
 <div class="school"><button class="primary" id="open95">Практикум · полный случай</button><strong>Уроки С-дуги</strong><select id="lesson" aria-label="Выбор урока"><option value="">Свободный режим</option></select><button id="switchSide" hidden>Справа</button><button id="exitLesson" hidden>К свободному режиму</button><button class="primary" id="examOpen">Экзамен · игла</button><button id="studio94">Серии контраста</button><button class="primary" id="test94">Экзамен · контраст</button></div>
 <section hidden id="ticket"><h2><span id="stage95">Экзамен</span> <span id="examName"></span><button id="leaveExam">Выйти</button></h2>
@@ -50,6 +50,7 @@
 <p>Контраст начинается в текущей точке и остаётся там при перемещении иглы. Рассеяние частиц на сетке 0,65 мм ограничивают поверхности костей и тела. Направления переноса вблизи кости условны. Узкие щели могут закрываться на сетке. Диски и сетка конского хвоста взяты из Z-Anatomy. Толщина корешков L3–L5 и окружающие зоны, дуральный мешок, границы эпидуральной области и суставные капсулы реконструированы приближённо. Сосудистый и интратекальный перенос не моделируются. Капсулы показаны как объёмы вокруг суставных поверхностей. Объём, давление и скорость введения клинически не калиброваны. Вид следа не подтверждает позицию или безопасность. Столкновения с аппаратом и деформация тканей не моделируются. Вращение виртуальное, без механических ограничений конкретного аппарата. Завершение задания отмечает сравнение проекций и не подтверждает безопасность положения иглы.</p>
 <p>Модели костей адаптированы из Z-Anatomy, Gauthier Kervyn &amp; Marcin Zielinski, на основе BodyParts3D © The Database Center for Life Science. Конвертация ArianArsenal/anatomy-explorer. Адаптация сеток и системы координат · CC BY-SA 4.0. Визуализация · Three.js, MIT.</p>
 </dialog>
+<link rel="stylesheet" href="assist.css?v=096"><script src="assist.js?v=096"></script>
 <script src="three.min.js"></script><script src="bones.js"></script><script src="body.js"></script><dialog id="two91"><h2>Одна фаза · два ракурса <button onclick="this.closest('dialog').close()">Закрыть ×</button></h2>
 <div class="pair91"><div><small>Прямая · 0°</small><canvas width="580" height="580" id="front91"></canvas></div><div><small>Боковая · 90°</small><canvas width="580" height="580" id="side91"></canvas></div></div>
 <p id="phase91"></p><p>Рассчитано на одном фантоме. Масштаб зависит от расстояния до виртуального детектора. Форма тени не подтверждает положение иглы.</p></dialog>
@@ -92,8 +93,8 @@
 <div class="paper"><b id="name95"></b><div id="story95"></div></div>
 <p id="history95"></p>
 <div class="row"><button id="random95">Случайное задание</button><button class="primary" id="begin95">Начать</button></div>
-<p>Сценарии вымышлены. Частота событий не отражает клинический риск. В режиме с подсказкой можно пройти разбор без зачёта за технику.</p>
+<p>Сценарии вымышлены. Частота событий не отражает клинический риск. <span class="instruction96">В режиме с подсказкой можно пройти разбор без зачёта за технику.</span></p>
 </dialog>
 <link rel="stylesheet" href="practice.css?v=095">
-<script src="practice.js?v=095"></script>
+<script src="practice.js?v=096"></script>
 <script>setup91();boot09();setup92();setup93();setup94();setup95()</script></html>

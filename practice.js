@@ -47,7 +47,7 @@ function setup95(){
  }
  $('guide95').onclick=()=>{
   const e=exam93
-  if(!e?.practice||e.submitted)return
+  if(!e?.practice||e.submitted||PC96.level==='hard')return
   const [,,,a,b]=library92[e.i][side<0?2:3]
   e.practice.help=true;e.shots=[]
   P.x=e.start.x;P.y=e.start.y-e.origin[1];P.a=a;P.b=b

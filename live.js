@@ -70,7 +70,7 @@ const jobs=[
  [13,'Подготовить приём','Готовит кабинет']]
 let floorState,units,hero,focusId=0,keys=new Set(),followCam,frameId
 function tour(){s=fresh();s.tour=true;s.step=1;map()}
-function tourMenu(){popup('Свободная прогулка','<p>Нажмите на пол или используйте стрелки либо WASD. Выберите сотрудника, чтобы дать поручение. Сюжет и сохранение смены остаются без изменений.</p>'+btn('Продолжить прогулку','D.close()')+btn('Команда','roster()')+btn('Главное меню','launchScreen()'))}
+function tourMenu(){popup('Свободная прогулка','<p>Нажмите на пол или используйте стрелки либо WASD. Выберите сотрудника, чтобы дать поручение. Сюжет и сохранение смены остаются без изменений.</p>'+PC96.bar()+btn('Продолжить прогулку','D.close()')+btn('Команда','roster()')+btn('Главное меню','launchScreen()'))}
 function go(u,to){u.route=path(u.p,to);u.wait=0}
 function walkTo(i){
  D.close();focusId=0;followCam=true;keys.clear()
@@ -143,7 +143,7 @@ function nextStep(u,dt){
 }
 const moveKeys={KeyW:[0,-1],KeyS:[0,1],KeyD:[1,0],KeyA:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}
 addEventListener('keydown',e=>{
- if(scene!=='map'||D.open||hero.stationary||e.ctrlKey||e.metaKey||e.altKey)return
+ if(scene!=='map'||document.querySelector('dialog[open]')||hero.stationary||e.ctrlKey||e.metaKey||e.altKey)return
  if(moveKeys[e.code]){e.preventDefault();keys.add(e.code);hero.route=[];hero.visit=null;focusId=0;followCam=true}
  if(e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(typeof focusOn==='function')focusOn(0);else watch(0)}
 })
@@ -172,7 +172,8 @@ function tick(u,dt){
  else if(u.id)nextStep(u,dt)
  else if(u.visit){
  let i=u.visit;u.visit=null;save()
- if(s.tour)popup(stations[i][2]||rooms[i],'<p>В режиме прогулки можно исследовать клинику и давать поручения команде. Сюжет и практикумы доступны в смене.</p>'+btn('Продолжить прогулку','D.close()')+btn('К главному меню','launchScreen()'),'Клиника боли')
+ if(s.tour&&i===10)popup('Рентген-операционная','<p>Свободная тренировка вне зачёта смены.</p>'+btn('Полный случай','arm(true)')+btn('Свободный тренажёр','arm()')+btn('Продолжить прогулку','D.close()'))
+ else if(s.tour)popup(stations[i][2]||rooms[i],'<p>В режиме прогулки можно исследовать клинику и давать поручения команде. Для практикума выберите «Рентген».</p>'+PC96.bar()+btn('Продолжить прогулку','D.close()')+btn('К главному меню','launchScreen()'),'Клиника боли')
  else if(i===2&&dest()!==2)journal()
  else visit(i)
  }
@@ -312,11 +313,11 @@ function liveMap(){
  if(next===9&&id===8||[15,16].includes(next)&&id===2)return ''
  if(!t&&id!==next)return ''
  if(!t){[,,t,a,b]=stations[id===9?8:2];t=rooms[id]}
- return '<button class="door '+(next===id?'target':'')+'" style="left:'+a/11+'%;top:'+b/6.19+'%" onclick="walkTo('+id+')">'+(id===next?'◆ ':'')+t+'</button>'
+ return '<button class="door '+(next===id?'target':'')+'" style="left:'+a/11+'%;top:'+b/6.19+'%" onclick="walkTo('+id+')">'+(id===next?'<span class="instruction96">◆ </span>':'')+t+'</button>'
  }).join('')
  let controls=s.tour?nav().replace('openScene('+dest()+')','watch(0)').replace('Далее','Анна').replace('journal()','tourMenu()').replace('Журнал','Помощь').replace('academy()','toggleSigns()').replace('Учёба','Метки'):nav()
  show('live','<div class="viewport"><div class="board"><img alt="План клиники" src="art/floor.webp" draggable="false"><canvas width="2200" height="1238"></canvas>'+pins+'</div></div>'+
- (s.tour?receipt('Свободная прогулка','Выберите сотрудника или точку на полу'):receipt(rooms[next],goals[s.step]))+
+ '<div class="mapSlip96">'+(s.tour?receipt('Свободная прогулка','Выберите сотрудника или точку на полу'):receipt(rooms[next],goals[s.step]))+'</div>'+
  '<div class="tools metal"><button aria-label="Отдалить" onclick="resizeFloor(-.25)">−</button><button aria-label="Найти Анну" onclick="watch(0)">◎</button><button aria-label="Приблизить" onclick="resizeFloor(.25)">+</button><button aria-label="Метки кабинетов" onclick="toggleSigns()">'+icon('home')+'</button></div>'+controls)
  bindFloor()
 }
@@ -351,7 +352,7 @@ function bindFloor(onFrame){
  function animate(t){
  if(scene!=='map'||!cv.isConnected)return
  let elapsed=Math.min(1.5,Math.max(0,(t-last)/1000));last=t
- if(D.open||document.hidden)keys.clear()
+ if(D.open||document.hidden||document.getElementById("manual96")?.open)keys.clear()
  else{
  clock=t/1000
  let frames=Math.max(1,Math.ceil(elapsed/.04))
@@ -366,7 +367,7 @@ function bindFloor(onFrame){
  frameId=requestAnimationFrame(animate)
  }
  animate(last)
- if(!onFrame&&!s.floor.shown){s.floor.shown=true;toast('Нажмите на пол, чтобы идти. Выберите сотрудника для поручения.')}
+ if(!onFrame&&!s.floor.shown&&PC96.level==='normal'){s.floor.shown=true;toast('Нажмите на пол, чтобы идти. Выберите сотрудника для поручения.')}
 }
 function toggleSigns(){board.classList.toggle('bare')}
 addEventListener('resize',()=>{if(scene==='map')resizeFloor()})

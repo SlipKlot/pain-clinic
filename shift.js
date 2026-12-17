@@ -220,7 +220,7 @@ function renderShift(scroll){
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
  let content=state.phase==='lab'?lab08():state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
- if(state.phase==='report')content+='<div class="panel progress07"><p>С-дуга · сеансы '+(state.practice?.visits||0)+' · сравнения '+(state.practice?.passed||0)+'</p>'+skills08()+'</div>'
+ if(state.phase==='report')content+='<div class="panel progress07"><p>С-дуга · сеансы '+(state.practice?.visits||0)+' · сравнения '+(state.practice?.passed||0)+' · полные случаи с зачётом '+(state.practice?.cases95||0)+'</p>'+skills08()+'</div>'
  if(state.phase==='visit'&&rounds[state.id]||state.phase==='exam'){
   let count=(current().orders||[]).filter(o=>!o.read&&o.due<=state.minute).length
   content=btn('Тесты и консилиум'+(count?' · готово '+count:''),"phase('lab')",count?'full warn':'full')+content
@@ -247,21 +247,30 @@ function training09(){
  if(!active)return
  let nextAlarm=[840,930].find(t=>t>state.minute)
  let blocked=nextAlarm!=null&&nextAlarm<=state.minute+10
- modal('Практикум · С-дуга','<p>Отдельный фантом. Задание на сравнение двух проекций не влияет на медицинский план пациента.</p><p>Один сеанс занимает 10 игровых минут и одно окно команды. Время и ресурс списываются при открытии.</p>'+
+ modal('Практикум · С-дуга','<p>Отдельный фантом. Можно пройти полный случай или открыть тренажёр. Зачёт попадёт в отчёт смены. План лечения пациента в очереди не меняется.</p><p>Один сеанс занимает 10 игровых минут и одно окно команды. Время и ресурс списываются при открытии.</p>'+
  (blocked?'<p class="red">Команда недоступна перед срочным вызовом.</p>':!state.coverage[0]?'<p>На сегодня все окна команды заняты.</p>':'')+
- btn('Открыть тренажёр','launch09()','full primary',blocked||!state.coverage[0]))
+ btn('Пройти полный случай','launch09(true)','full primary',blocked||!state.coverage[0])+
+ btn('Открыть тренажёр','launch09()','full',blocked||!state.coverage[0]))
 }
-function launch09(){
+function launch09(full=false){
  if(!state.coverage[0]||state.trip||[840,930].some(t=>t>state.minute&&t<=state.minute+10))return
  state.coverage[0]--;advance(state.minute+10)
  state.practice??={visits:0,passed:0}
  state.practice.visits++
  log('Практикум на фантоме · 10 мин');render(false)
- modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=094"></iframe>','room09')
+ modal('С-дуга · учебная модель','<iframe id="sim09" title="С-дуга" src="arm.html?v=095'+(full?'&amp;practice=choose':'')+'" ></iframe>','room09')
 }
 addEventListener('message',e=>{
  const f=pop.querySelector('#sim09')
- if(!pop.open||!f||e.source!==f.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin)||e.data!=='projected-ok')return
+ if(!pop.open||!f||e.source!==f.contentWindow||(location.protocol!=='file:'&&e.origin!==location.origin))return
+ if(e.data?.type==='practice95'){
+  const {key,score}=e.data
+  if(!['L3','L4','L5','S1','IL','SI'].includes(key)||![95,100].includes(score))return
+  state.practice.cases95=(state.practice.cases95||0)+1
+  log('Полный случай · '+key+' · зачёт '+score+'/100')
+  return render(false)
+ }
+ if(e.data!=='projected-ok')return
  state.practice.passed++
  log('С-дуга · проекции сопоставлены')
  render(false)

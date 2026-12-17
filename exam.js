@@ -13,14 +13,14 @@ function setup93(){
   $('side93').selectedIndex=Math.floor(Math.random()*2);history93()
  }
  $('begin93').onclick=()=>{$('choose93').close();start93($('case93').value,+$('side93').value)}
- $('reset').onclick=()=>exam93?start93(exam93.key,side):lesson92?start92(lesson92.key,side):reset()
+ $('reset').onclick=()=>exam93?start93(exam93.key,side,!!exam93.practice):lesson92?start92(lesson92.key,side):reset()
  $('save93').onclick=save93
  $('submit93').onclick=submit93
  $('result93').oncancel=e=>e.preventDefault()
- $('again93').onclick=()=>{$('result93').close();start93(exam93.key,side)}
+ $('again93').onclick=()=>{$('result93').close();start93(exam93.key,side,!!exam93.practice)}
  $('learn93').onclick=()=>leave93(exam93.key)
  $('exit93').onclick=$('leaveExam').onclick=()=>leave93('')
- $('pass93').onclick=()=>{if(exam93?.pass)parent.postMessage('projected-ok',location.protocol==='file:'?'*':location.origin)}
+ $('pass93').onclick=()=>{if(exam93?.pass)parent.postMessage(exam93.practice?{type:'practice95',key:exam93.key,score:exam93.practice.score}:'projected-ok',location.protocol==='file:'?'*':location.origin)}
  const q=new URLSearchParams(location.search)
  if(library92.some(a=>a[0]===q.get('exam')))start93(q.get('exam'),q.get('side')==='left'?1:-1)
  else if(q.has('exam'))$('examOpen').click()
@@ -34,6 +34,7 @@ function history93(){
  $('best93').textContent=r.count?'Попыток · '+r.count+'　Лучший результат · '+r.best+'/100':'Билет ещё не сдан'
 }
 function toggle93(on){
+ if(!on)mode95(false)
  document.body.classList.toggle('exam',on)
  $('ticket').hidden=$('examDock').hidden=!on
 }
@@ -41,7 +42,7 @@ function leave93(key){
  $('result93').close();exam93=null;toggle93(false)
  start92(key,side)
 }
-function start93(key,s){
+function start93(key,s,combined=false){
  // Resolve the exact same surface intersection and named mesh as the lesson.
  exam93=null;toggle93(false);start92(key,s)
  if(!lesson92?.steps)return
@@ -55,6 +56,7 @@ function start93(key,s){
  $('level').textContent=key+' · '+sideLabel92()
  $('count93').textContent='Кадров · 0 из 8'
  $('submit93').disabled=false
+ if(combined)attach95(exam93)
 }
 function save93(){
  const e=exam93
@@ -118,11 +120,15 @@ function submit93(){
  const e=exam93
  if(!e||e.submitted)return
  if(running){$('count93').textContent='Дождитесь конца воспроизведения или поставьте его на паузу.';return}
+ if(e.practice)return launch95(e)
  e.submitted=true;pauseFlow()
  const g=grade93(e);e.pass=g.pass
  const rec=record93(e.key,side)
  let count=(rec.count||0)+1,best=Math.max(rec.best||0,g.score),saved=true
  try{localStorage.setItem(storage93(e.key,side),JSON.stringify({count,best}))}catch{saved=false}
+ result93(e,g,count,best,saved)
+}
+function result93(e,g,count,best,saved){
  $('grade93').textContent=(g.pass?'Зачёт':'Разбор ошибок')+' · '+g.score+'/100'
  const d=$('details93')
  d.innerHTML='<strong>'+e.title+' · '+sideLabel92()+'</strong><p>'+(saved?'Попытка '+count+'　Лучший результат '+best+'/100':'Без сохранения')+'　·　'+(surfaceOK?'Расхождение кончиков '+mm92(g.distance)+' мм':'Вход за пределами модели')+'</p>'+
@@ -149,7 +155,8 @@ function submit93(){
   fig.append(f.img,cap);strip.append(fig)
  }
  if(strip.childElementCount)d.append(strip)
- d.insertAdjacentHTML('beforeend','<details><summary>Как рассчитан балл</summary><p>Для зачёта нужны совпадение с заданным объёмом в пределах 5 мм от точки урока, две проекции одной позиции с разницей осей от 30° до 150° и завершённое модельное распределение. За сходство входа в пределах 12 мм и оси в пределах 10° начисляются дополнительные 10 баллов. Это игровые допуски для данного фантома.</p></details><p>Оценка воспроизведения урока. Сосудистый и интратекальный компоненты не моделируются. Клиническая безопасность не оценивается.</p>')
+ if(e.practice)review95(e,d)
+ else d.insertAdjacentHTML('beforeend','<details><summary>Как рассчитан балл</summary><p>Для зачёта нужны совпадение с заданным объёмом в пределах 5 мм от точки урока, две проекции одной позиции с разницей осей от 30° до 150° и завершённое модельное распределение. За сходство входа в пределах 12 мм и оси в пределах 10° начисляются дополнительные 10 баллов. Это игровые допуски для данного фантома.</p></details><p>Оценка воспроизведения урока. Сосудистый и интратекальный компоненты не моделируются. Клиническая безопасность не оценивается.</p>')
  $('pass93').hidden=!g.pass||parent===window
  $('result93').showModal();$('result93').scrollTop=0
 }

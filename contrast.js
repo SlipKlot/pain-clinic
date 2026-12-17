@@ -13,13 +13,14 @@ const scenarios94=[
 ]
 const refs94=['https://pmc.ncbi.nlm.nih.gov/articles/PMC11571312/','https://pmc.ncbi.nlm.nih.gov/articles/PMC11569795/','https://pmc.ncbi.nlm.nih.gov/articles/PMC7657746/']
 let cine94=null,raf94=0
-function samples94({id,s,v}){
+function samples94({id,s,v,pose}){
  const joint=id===4||id===7,tf=[0,1,5].includes(id)
- const idx=tf?v%3:joint?5:4
+ const idx=pose?pose.i:tf?v%3:joint?5:4
  const [x,y,z,a,b]=library92[idx][s<0?2:3]
  let tip=V(x,y,z),dir=V(Math.tan(a*rad),Math.tan(b*rad),1)
  if(id===2)tip=V(s*2,-5,10)
  if(id===3){tip=V(s*14,-2,-10);dir=V(s*1.3,-.18,1)}
+ if(pose){tip=pose.tip.clone();dir=pose.dir.clone()}
  let seed=v+47
  function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
  const packets=[]
@@ -241,10 +242,12 @@ function show94(){
   $('commit94').onclick=()=>{
    if(answer===null)return
    c.answers.push(answer)
+   if(c.mode==='case'){decision95(answer);return}
    if(c.answers.length===c.deck.length){finish94();return}
    c.index++;show94()
   }
  }
+ if(c.mode==='case'||c.mode==='replay')screen95(c,item)
  const model=samples94(item)
  c.views=[view94(model,false,$('ap94')),view94(model,true,$('lat94'))]
  $('cine94').scrollTop=0
@@ -294,8 +297,9 @@ function setup94(){
   el.onclick=()=>focus94(el);el.tabIndex=0
   el.onkeydown=e=>{if(e.key==='Enter')focus94(el)}
  }
- $('quit94').onclick=()=>$('cine94').close()
- $('cine94').onclose=()=>{if(!$('cine94').open){stop94();cine94=null}}
+ $('quit94').onclick=()=>close95()
+ $('cine94').oncancel=e=>{e.preventDefault();close95()}
+ $('cine94').onclose=()=>{if(!$('cine94').open){stop94();cine94=null;$('quit94').textContent='Закрыть ×'}}
  const key=new URLSearchParams(location.search).get('contrast')
  if(key==='exam'||key==='atlas')open94(key==='exam')
 }

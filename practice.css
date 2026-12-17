@@ -1,0 +1,15 @@
+#choose95 select{width:100%;margin:6px 0}
+#choose95 .paper{padding:14px;line-height:1.5}
+#choose95 h2{color:var(--teal)}
+#brief95{font:14px/1.45 Arial,sans-serif;margin-top:8px}
+#brief95 b{color:var(--teal)}
+.combined #fastInject,.combined .contrastPanel,.combined #freelab h2:has(#state),.combined #flow{display:none!important}
+#guide95{margin-top:7px;width:100%;font-size:14px}
+#ticket #stage95{flex:0 0 auto;color:var(--teal)}
+#cine94 .actions95{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#cine94 .actions95 button{text-align:left}
+#cine94 .event95,#details93 .event95{border-left:3px solid var(--gold);padding:9px 12px;background:#112429;margin:10px 0}
+#details93 .event95 p{line-height:1.45}
+#details93 .event95 a{color:#87dacb}
+#details93 .event95 button{margin:6px 8px 0 0}
+@media(max-width:650px){#cine94 .actions95{grid-template-columns:1fr}#ticket #stage95{min-width:0}#open95{width:100%}#choose95{padding:10px}}

@@ -96,8 +96,8 @@ function projector(){
 }
 // Integrate signed entry and exit depths through closed bone surfaces.
 // Oblique surface intersections add a denser cortical rim.
-function expose(project){
- const n=size,depth=new Float32Array(n*n),rim=new Float32Array(n*n),im=bc.createImageData(n,n)
+function expose(project,detector=bc,inverted=reverse){
+ const n=size,depth=new Float32Array(n*n),rim=new Float32Array(n*n),im=detector.createImageData(n,n)
  for(const {p,f} of models){
  let v=[]
  for(let i=0;i<p.length;i+=3)v.push(project(p[i],p[i+1],p[i+2]))
@@ -125,10 +125,10 @@ function expose(project){
  let noise=seed/4294967296-.5
  let val=213-rr*147+noise*15-158*(1-Math.exp(-Math.abs(depth[i])/61-rim[i]*.05))
  val+=shadow(x+.5,y+.5)+3*Math.sin(13*x+2*Math.sin(7*y))+2*Math.sin(23*y-6*x)
- let g=rr>.242?9:reverse?255-val:val
+ let g=rr>.242?9:inverted?255-val:val
  im.data.set([g*.95,g,g*1.015,255],i*4)
  }
- bc.putImageData(im,0,0)
+  detector.putImageData(im,0,0)
 }
 function draw(){
  if(queued)return

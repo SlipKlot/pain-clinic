@@ -66,7 +66,7 @@ function visit(){
  return used?'':btn(t+' · '+c+' мин'+(extra?' (резерв '+extra+')':''),'inspect('+k+')','full',extra>state.reserve[state.day]||k===3&&!state.coverage[state.day])
  }).join('')
  return '<div class="layout case">'+portrait(i)+'<article class="panel"><small>'+a.room+'</small><h2>'+a.title+'</h2><div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p>'+facts()+
- (a.urgent?'<p class="strip">Оценка срочности сейчас. Очередь остановлена.</p>':'<em>Осталось '+r.time+' мин · Резерв '+state.reserve[state.day]+' мин</em>'+actions)+
+ (a.urgent?'<p class="strip">Оценка срочности сейчас. Очередь остановлена.</p>':(inShift?btn('Карта боли · Осмотр · Гипотезы','open07()','primary full'):'')+'<em>Осталось '+r.time+' мин · Резерв '+state.reserve[state.day]+' мин</em>'+actions)+
  btn(a.resus?'Войти в палату →':a.urgent?'Определить срочность →':'Сформулировать решение →',a.resus?'startCode()':"phase('plan')",'primary full')+
  (a.urgent?'':btn('Вернуться к очереди','historyBack()','quiet'))+'</article>'+ribbon()+'</div>'
 }

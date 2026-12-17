@@ -30,3 +30,13 @@ header a{margin:0}header .quiet{flex:1;text-align:center}
 .rail{padding:8px}.slip{font-size:13px}.onFloor footer{display:none}
 header small{width:auto;order:0}header{padding:4px}.onFloor{padding:3px}
 }
+.tabs07{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 20px}
+.tabs07 button{text-align:center;padding:10px 4px}
+.painGrid{display:grid;grid-template-columns:minmax(170px,43%) 1fr;align-items:center;gap:22px}
+.atlas{position:relative;width:100%;max-width:326px;margin:auto;background:linear-gradient(#73aaad12 1px,transparent 1px),linear-gradient(90deg,#73aaad12 1px,transparent 1px),#102125;background-size:24px 24px;border:1px solid var(--line);border-radius:6px}
+.atlas svg{width:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:26px;height:26px;text-align:center;background:#953f28;color:white;border:1px solid #ffda8e;box-shadow:0 0 0 6px #f7944844;padding:0;font:14px monospace}
+.pin.lit{background:#ffcd76;color:#182229}
+.painGrid .quote{margin:14px 0;font-size:19px}
+.progress07{margin:16px 0}.progress07 a,dialog a{color:var(--mint)}
+@media(max-width:680px){.tabs07{grid-template-columns:1fr 1fr}.painGrid{grid-template-columns:1fr;gap:10px}.atlas{max-width:235px}.tabs07 button{font-size:16px}}

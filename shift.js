@@ -91,9 +91,9 @@ function leaveRoom(){
 }
 function chart(i){
  let a=patients[i],r=state.records[i],active=state.phase==='board'&&!state.trip
- let action=active&&scheduled(i)&&!done(i)&&state.minute>=arrivals[i]?
+ let action=state.id===i&&state.phase==='visit'&&scheduled(i)?btn('Карта боли и осмотр','open07()','full primary'):active&&scheduled(i)&&!done(i)&&state.minute>=arrivals[i]?
  (r?btn('Продолжить приём','resumeCase('+i+')','primary full'):btn(i===2?'Подойти в холл':'Вызвать на приём','invite('+i+')','primary full',unfinished()!=null)):''
- modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+
+ modal('ЭМК · 0'+(i+1),'<div class="dossier">'+face(i)+'<div><small>'+status(i)+'</small><h2>'+a.name+'</h2>'+a.age+' · '+a.work+'</div></div>'+action+sheet07(i)+
  '<div class="quote">«'+a.line+'»</div><p>'+a.bio+'</p><div class="fact"><b>Цель пациента</b>'+a.goal+'</div>'+
  (r?'<p>Начало · '+time(r.start)+(r.end?'　Завершение · '+time(r.end):'')+'</p>'+
  r.facts.map(k=>'<div class="fact"><b>'+(r.evidence?.includes(k)?'✓ ':'')+a.facts[k][0]+'</b>'+a.facts[k][1]+'</div>').join('')+
@@ -213,13 +213,19 @@ function dayReport(){
 }
 function epilogue(){if(state.audit)return phase('follow');state.phase='follow';audit(true)}
 function guide(){
- modal('Одна смена','<p>До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
+ modal('Одна смена','<p>Версия 0.7 · На плановом приёме откройте карту боли. Выберите зоны, проведите осмотр, изучите документы и отметьте гипотезу. В ЭМК сохраняются результаты и изменения версий. До 18:00. «Далее» переводит часы к следующему событию. Чтение и переходы по плану бесплатны. Вызовите пациента или откройте его карту по фигурке.</p><p>На обычный приём отведено 15 минут. В конце учитывается минимум 15 минут на визит и минимум 3 минуты на запись после расспросов. Дополнительный резерв общий.</p><p>Пять ресурсов команды делятся между консультациями, передачей и звонками. При передаче коллега принимает пациента, а вы подтверждаете план.</p><p>Срочный вызов ставит приём на паузу. В конце дня изучите отчёт и узнайте, что случилось через несколько недель.</p>'+btn('Начать смену заново','restartShift()','warn'))
 }
 function renderShift(scroll){
  remember();cancelAnimationFrame(frameId);scene='';pop.close();keep()
  let map=state.phase==='board',later=['follow','revisit','phone','outcome','end'].includes(state.phase)
  desk.className=map?'onFloor':''
- let content=map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ let content=state.phase==='exam'?exam07():map?floorHtml():state.phase==='alarm'?alarm():state.phase==='report'?dayReport():body().replace('К очереди',state.paused?'Вернуться · '+nameOf(state.paused.id):'К очереди').replace('Две смены','Одна смена').replace('после обеих смен','после смены')
+ if(state.phase==='outcome')content=compare07(state.id)+content
+ if(state.phase==='end')content+=agenda.map(compare07).join('')
+ if(state.phase==='plan'&&scheduled(state.id)){
+  let h=current().sheet?.history.at(-1)
+  content=btn(h?'Рабочая версия · '+files07[state.id].ideas[h.k]+'　/　Изменить':'Открыть осмотр и гипотезы','open07(3)','full')+content
+ }
  desk.innerHTML='<header><a href="./index.html">‹ PAIN CLINIC</a><small>'+(later?'Эпилог':'<b>'+time(state.minute)+'</b>　26 НОЯ / 32')+'</small>'+
  (current()?btn('ЭМК','chart(state.id)','quiet'):'')+btn('Расписание','schedule()','quiet')+
  '<button id="news" class="quiet '+(state.unread?'warn':'')+'" onclick="notifications()">События '+(state.unread||'')+'</button>'+btn('Правила','guide()','quiet')+
